@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediCall ID — Sistem Nurse Call &amp; Code Blue Rumah Sakit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    }
+    .font-mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes codeBlueFrame {
+      0%, 100% {
+        box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.9), 0 20px 50px rgba(220, 38, 38, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.45), 0 20px 60px rgba(220, 38, 38, 0.55);
+      }
+    }
+    .code-blue-frame {
+      animation: codeBlueFrame 1.1s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .code-blue-frame {
+        animation: none;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.9);
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
+        MediCall ID
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#ringkasan" class="hover:text-slate-900 whitespace-nowrap">Ringkasan SLA</a>
+        <a href="#monitor-unit" class="hover:text-slate-900 whitespace-nowrap">Monitor Bangsal</a>
+        <a href="#jadwal-harian" class="hover:text-slate-900 whitespace-nowrap">Jadwal Harian</a>
+        <a href="#log-riwayat" class="hover:text-slate-900 whitespace-nowrap">Log Riwayat</a>
+      </nav>
+
+      <button id="btn-header-code-blue" type="button" class="px-4 py-2 rounded-lg bg-red-600 text-white text-xs sm:text-sm font-bold hover:bg-red-700 transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer">
+        <span>CODE BLUE</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Banner Code Blue jika modal ditutup sementara -->
+  <div id="code-blue-banner" class="hidden bg-red-600 text-white">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div id="code-blue-banner-text" class="text-xs sm:text-sm font-semibold"></div>
+      <button id="btn-reopen-code-blue" type="button" class="px-3 py-1.5 rounded-lg bg-white text-red-700 text-xs font-bold hover:bg-red-50 whitespace-nowrap cursor-pointer">
+        Buka Panel Code Blue
+      </button>
+    </div>
+  </div>
+
+  <!-- Banner pemutaran Lagu Indonesia Raya -->
+  <div id="anthem-banner" class="hidden bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm font-medium">
+        Sedang Memutar: <strong class="font-semibold">Lagu Kebangsaan Indonesia Raya</strong> (Sentral Audio Rumah Sakit)
+      </div>
+      <button id="btn-banner-stop-anthem" type="button" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-semibold hover:bg-slate-100 whitespace-nowrap cursor-pointer">
+        Hentikan Pemutaran
+      </button>
+    </div>
+  </div>
+
+  <main id="top" class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Identitas Nurse Station & Kontrol Audio Global -->
+    <section class="rounded-xl border border-slate-200 bg-white p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-slate-600">
+          <span class="text-emerald-700 font-semibold">Sistem Aktif</span>
+          <span aria-hidden="true">·</span>
+          <span>Ruang Perawat (Nurse Station)</span>
+          <span aria-hidden="true">·</span>
+          <span id="live-clock" class="font-mono tabular-nums text-slate-800">--:--:-- WIB</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          Sistem Bel Panggilan Pasien &amp; Peringatan Darurat Rumah Sakit
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-600">
+          Pemantauan bangsal rawat inap, ICU, IGD, serta siaran pengumuman terjadwal harian berbahasa Indonesia.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-200 shrink-0">
+        <button id="btn-toggle-voice" type="button" class="px-3 py-2 rounded-lg border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100 text-xs font-semibold whitespace-nowrap cursor-pointer">
+          Suara Otomatis: Aktif
+        </button>
+
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50">
+          <label for="volume-slider" class="text-xs font-medium text-slate-600 whitespace-nowrap">Volume</label>
+          <input id="volume-slider" type="range" min="0" max="100" value="80" class="w-20 accent-sky-600 cursor-pointer" />
+          <span id="volume-label" class="font-mono tabular-nums text-xs font-semibold text-slate-800 w-9 text-right">80%</span>
+        </div>
+
+        <button id="btn-test-audio" type="button" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap cursor-pointer">
+          Uji Suara &amp; Bel
+        </button>
+
+        <button id="btn-stop-speech" type="button" class="hidden px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-900 hover:bg-amber-100 whitespace-nowrap cursor-pointer">
+          Hentikan Suara
+        </button>
+      </div>
+    </section>
+
+    <!-- Ringkasan Statistik & SLA -->
+    <section id="ringkasan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="rounded-xl border border-slate-200 bg-white p-4">
+        <div class="text-xs font-medium text-slate-500">Unit Normal</div>
+        <div class="mt-1.5 flex items-baseline justify-between">
+          <span id="stat-normal" class="text-2xl font-bold font-mono tabular-nums text-emerald-700">0</span>
+          <span id="stat-total" class="text-xs text-slate-500 font-mono tabular-nums">dari 12 unit</span>
+        </div>
+        <p class="text-xs text-slate-600 mt-1">Kondisi terpantau tenang tanpa panggilan</p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-4">
+        <div class="text-xs font-medium text-slate-500">Panggilan Aktif</div>
+        <div class="mt-1.5 flex items-baseline justify-between">
+          <span id="stat-active" class="text-2xl font-bold font-mono tabular-nums text-amber-700">0</span>
+          <span id="stat-active-breakdown" class="text-xs text-slate-500 font-mono tabular-nums">0P · 0M · 0D</span>
+        </div>
+        <p class="text-xs text-slate-600 mt-1">Perawat / Bantuan Medis / Darurat Kamar</p>
+      </div>
+
+      <div id="stat-code-blue-card" class="rounded-xl border border-slate-200 bg-white p-4">
+        <div class="text-xs font-medium text-slate-500">Status Code Blue</div>
+        <div class="mt-1.5 flex items-baseline justify-between gap-2">
+          <span id="stat-cb-status" class="text-xl font-bold tracking-tight text-slate-900">Siaga</span>
+          <span id="stat-cb-timer" class="hidden font-mono tabular-nums text-lg font-bold text-red-700">00:00</span>
+        </div>
+        <p id="stat-cb-desc" class="text-xs text-slate-600 mt-1 truncate">Tidak ada aktivasi resusitasi darurat</p>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-white p-4">
+        <div class="text-xs font-medium text-slate-500">Rata-rata Respons (SLA)</div>
+        <div class="mt-1.5 flex items-baseline justify-between">
+          <span id="stat-sla" class="text-2xl font-bold font-mono tabular-nums text-sky-700">—</span>
+          <span class="text-xs text-slate-500 font-mono tabular-nums">Target &lt; 3 mnt</span>
+        </div>
+        <p id="stat-sla-count" class="text-xs text-slate-600 mt-1">Berdasarkan 0 panggilan pasien selesai</p>
+      </div>
+    </section>
+
+    <!-- Filter Bangsal, Status & Grid Unit -->
+    <section id="monitor-unit" class="rounded-xl border border-slate-200 bg-white p-4 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-semibold text-slate-500 mr-1.5">Bangsal:</span>
+          <div id="ward-filters" class="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div id="status-filters" class="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start sm:self-auto"></div>
+          <input id="search-input" type="search" placeholder="Cari nama pasien, kamar, bed..." class="min-w-[240px] rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-600" />
+        </div>
+      </div>
+
+      <div id="unit-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pt-1"></div>
+    </section>
+
+    <!-- Jadwal Pengumuman Otomatis Harian -->
+    <section id="jadwal-harian" class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h2 class="text-base font-bold text-slate-900">Jadwal Pengumuman Otomatis Harian</h2>
+            <span id="next-schedule-label" class="text-xs text-slate-600"></span>
+          </div>
+          <p class="text-xs text-slate-600">Siaran otomatis harian tata tertib rumah sakit, jadwal besuk, dan lagu kebangsaan Indonesia Raya (dijeda otomatis jika Code Blue aktif).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btn-toggle-auto-sch" type="button" class="px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold whitespace-nowrap cursor-pointer">
+            Jadwal Otomatis: Aktif
+          </button>
+          <button id="btn-play-anthem" type="button" class="px-3 py-2 rounded-lg border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100 text-xs font-semibold whitespace-nowrap cursor-pointer">
+            Putar Indonesia Raya
+          </button>
+          <button id="btn-toggle-add-sch" type="button" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 text-xs font-semibold whitespace-nowrap cursor-pointer">
+            Tambah Jadwal
+          </button>
+        </div>
+      </div>
+
+      <form id="add-sch-form" class="hidden px-5 py-4 bg-slate-50 border-b border-slate-200 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="sch-time" class="block text-xs font-semibold text-slate-700 mb-1">Jam (WIB)</label>
+            <input id="sch-time" type="time" value="08:30" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono tabular-nums text-slate-900" />
+          </div>
+          <div>
+            <label for="sch-cat" class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+            <select id="sch-cat" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900">
+              <option value="peraturan">Peraturan RS</option>
+              <option value="besuk">Jam Besuk</option>
+              <option value="indonesia_raya">Lagu Indonesia Raya</option>
+              <option value="umum">Pengumuman Umum</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="sch-title" class="block text-xs font-semibold text-slate-700 mb-1">Judul Pengumuman</label>
+            <input id="sch-title" type="text" placeholder="Contoh: Pengingat Protokol Masker Ruang Rawat" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900" />
+          </div>
+        </div>
+        <div>
+          <label for="sch-msg" class="block text-xs font-semibold text-slate-700 mb-1">Teks Pengumuman Suara (Bahasa Indonesia)</label>
+          <textarea id="sch-msg" rows="2" placeholder="Tulis kalimat pengumuman yang akan dibacakan otomatis oleh sistem suara..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"></textarea>
+        </div>
+        <p id="sch-error" class="hidden text-xs font-medium text-red-700"></p>
+        <div class="flex justify-end gap-2">
+          <button id="btn-cancel-sch" type="button" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-sky-700 text-white text-xs font-semibold hover:bg-sky-800 cursor-pointer">Simpan Jadwal Harian</button>
+        </div>
+      </form>
+
+      <div id="schedule-list" class="divide-y divide-slate-200"></div>
+    </section>
+
+    <!-- Log Riwayat Aktivitas -->
+    <section id="log-riwayat" class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Log Riwayat Aktivitas &amp; Respons</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Catatan kejadian panggilan pasien, waktu respons tim perawat, siaran harian, dan ringkasan Code Blue</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-copy-log" type="button" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer">Salin Ringkasan</button>
+          <button id="btn-export-csv" type="button" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer">Ekspor CSV</button>
+          <button id="btn-clear-log" type="button" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:text-red-700 hover:bg-red-50 whitespace-nowrap cursor-pointer">Bersihkan Log</button>
+          <div id="clear-confirm-group" class="hidden inline-flex items-center gap-1.5">
+            <button id="btn-confirm-clear" type="button" class="px-3 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 whitespace-nowrap cursor-pointer">Konfirmasi Hapus</button>
+            <button id="btn-cancel-clear" type="button" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap cursor-pointer">Batal</button>
+          </div>
+        </div>
+      </div>
+      <div id="log-container"></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>MediCall ID — Sistem Nurse Call &amp; Code Blue Rumah Sakit</span>
+      <span>Versi Satu File HTML Mandiri</span>
+    </div>
+  </footer>
+
+  <!-- Modal Code Blue -->
+  <div id="code-blue-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="w-full max-w-3xl rounded-2xl bg-white border-2 border-red-600 code-blue-frame overflow-hidden my-auto">
+      <div class="bg-red-600 text-white px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold tracking-wider text-red-100">PERINGATAN RESUSITASI DARURAT</p>
+          <h2 class="text-2xl font-bold tracking-tight">CODE BLUE AKTIF</h2>
+        </div>
+        <div class="text-left sm:text-right">
+          <div class="text-xs text-red-100">Durasi Respons Tim</div>
+          <div id="modal-cb-timer" class="text-3xl font-bold font-mono tabular-nums tracking-tight">00:00</div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-red-50 border-b border-red-200 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+        <div>
+          <div class="text-xs font-semibold text-red-800 mb-1">Lokasi Kejadian</div>
+          <div id="modal-cb-location" class="text-base font-bold text-slate-900"></div>
+          <div id="modal-cb-patient" class="text-xs text-slate-700 mt-0.5"></div>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="modal-cb-select" class="text-xs font-medium text-slate-700">Ubah / Pilih Unit Lokasi Darurat</label>
+          <select id="modal-cb-select" class="w-full rounded-lg border border-red-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-600"></select>
+        </div>
+      </div>
+
+      <div class="px-6 py-5 space-y-5 max-h-[60vh] overflow-y-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Checklist Protokol Cepat RJP / ACLS</h3>
+            <p id="modal-cb-progress" class="text-xs text-slate-600 mt-0.5"></p>
+          </div>
+          <button id="btn-cb-mute" type="button" class="px-3 py-2 rounded-lg border border-red-300 bg-red-50 text-red-800 hover:bg-red-100 text-xs font-semibold whitespace-nowrap cursor-pointer">
+            Bisukan Sirene Sementara
+          </button>
+        </div>
+
+        <div id="modal-cb-checklist" class="space-y-2"></div>
+
+        <div>
+          <label for="modal-cb-note" class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan Kejadian / Kondisi Akhir Pasien</label>
+          <input id="modal-cb-note" type="text" placeholder="Contoh: ROSC tercapai pada menit ke-4, pasien distabilkan untuk transfer ICU." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-red-600" />
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <button id="btn-cb-minimize" type="button" class="px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap cursor-pointer">
+          Tutup Sementara (Tetap Aktif)
+        </button>
+        <button id="btn-cb-end" type="button" class="px-5 py-2.5 rounded-lg bg-red-600 text-white text-sm font-bold hover:bg-red-700 whitespace-nowrap cursor-pointer">
+          Akhiri Code Blue &amp; Catat Log
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var now = Date.now();
+      var units = [
+        { id: "melati-101-a", ward: "Melati", room: "Kamar 101", bed: "Bed A", patientName: "Siti Aminah", diagnosis: "Post-op Apendektomi Hari ke-1", status: "normal", calledAt: null },
+        { id: "melati-102-b", ward: "Melati", room: "Kamar 102", bed: "Bed B", patientName: "Budi Santoso", diagnosis: "Demam Berdarah Dengue (Observasi Cairan)", status: "perawat", calledAt: now - 48000 },
+        { id: "melati-103-a", ward: "Melati", room: "Kamar 103", bed: "Bed A", patientName: "Hendra Wijaya", diagnosis: "Hipertensi Urgensi Terkontrol", status: "normal", calledAt: null },
+        { id: "mawar-201-a", ward: "Mawar", room: "Kamar 201", bed: "Bed A", patientName: "Ratna Sari", diagnosis: "Diabetes Melitus Tipe 2 · Ketoasidosis Pemulihan", status: "normal", calledAt: null },
+        { id: "mawar-202-b", ward: "Mawar", room: "Kamar 202", bed: "Bed B", patientName: "Agus Prasetyo", diagnosis: "PPOK Eksaserbasi Akut · Terapi Nebulisasi", status: "medis", calledAt: now - 92000 },
+        { id: "mawar-203-a", ward: "Mawar", room: "Kamar 203", bed: "Bed A", patientName: "Dewi Lestari", diagnosis: "Anemia Gravis · Post Transfusi PRC", status: "normal", calledAt: null },
+        { id: "icu-01-1", ward: "ICU", room: "ICU-01", bed: "Bed 1", patientName: "Slamet Riyadi", diagnosis: "Gagal Napas Akut · Ventilator Mekanik", status: "normal", calledAt: null },
+        { id: "icu-02-2", ward: "ICU", room: "ICU-02", bed: "Bed 2", patientName: "Kartini Putri", diagnosis: "Syok Sepsis · Monitoring Vasopresor", status: "normal", calledAt: null },
+        { id: "icu-03-3", ward: "ICU", room: "ICU-03", bed: "Bed 3", patientName: "Ahmad Fauzi", diagnosis: "Post-CABG Hari ke-2 · Pemantauan Hemodinamik", status: "normal", calledAt: null },
+        { id: "igd-01-a", ward: "IGD", room: "IGD-01", bed: "Bed A", patientName: "Rina Kusuma", diagnosis: "Nyeri Dada Akut · Suspek Sindrom Koroner Akut", status: "normal", calledAt: null },
+        { id: "igd-02-b", ward: "IGD", room: "IGD-02", bed: "Bed B", patientName: "Dedi Kurniawan", diagnosis: "Cedera Kepala Ringan · Observasi GCS 15", status: "normal", calledAt: null },
+        { id: "igd-03-c", ward: "IGD", room: "IGD-03", bed: "Bed C", patientName: "Yusuf Maulana", diagnosis: "Asma Bronkial Akut Berat · Oksigenasi NRM", status: "normal", calledAt: null }
+      ];
+
+      var defaultSchedules = [
+        { id: "sch-0700", time: "07:00", title: "Pemberitahuan Peraturan & Kebersihan Rumah Sakit", category: "peraturan", message: "Selamat pagi. Kami informasikan kepada seluruh pasien dan keluarga, harap menjaga kebersihan lingkungan rumah sakit, tidak merokok di seluruh area rumah sakit, serta selalu mencuci tangan sebelum dan sesudah kontak dengan pasien.", playAnthem: false, enabled: true, lastTriggeredDate: null },
+        { id: "sch-1000", time: "10:00", title: "Pemutaran Lagu Kebangsaan Indonesia Raya", category: "indonesia_raya", message: "Perhatian, saatnya mendengarkan Lagu Kebangsaan Indonesia Raya. Dimohon kepada seluruh petugas, pasien, dan pengunjung yang memungkinkan untuk mengambil sikap sempurna.", playAnthem: true, enabled: true, lastTriggeredDate: null },
+        { id: "sch-1100", time: "11:00", title: "Pemberitahuan Jam Mulai Besuk Pagi / Siang", category: "besuk", message: "Perhatian, waktu besuk pasien sesi pagi dimulai pukul sebelas nol-nol hingga pukul tiga belas nol-nol. Pengunjung dibatasi maksimal dua orang per pasien secara bergantian demi kenyamanan bersama.", playAnthem: false, enabled: true, lastTriggeredDate: null },
+        { id: "sch-1300", time: "13:00", title: "Pemberitahuan Berakhirnya Jam Besuk Siang", category: "besuk", message: "Perhatian, waktu besuk pasien sesi pagi telah berakhir. Kepada para pengunjung dimohon dengan hormat untuk meninggalkan ruang perawatan agar pasien dapat beristirahat dengan optimal.", playAnthem: false, enabled: true, lastTriggeredDate: null },
+        { id: "sch-1700", time: "17:00", title: "Pemberitahuan Jam Mulai Besuk Sore", category: "besuk", message: "Perhatian, waktu besuk pasien sesi sore dimulai pukul tujuh belas nol-nol hingga pukul sembilan belas nol-nol. Harap menjaga ketenangan dan mematuhi arahan petugas ruang perawat.", playAnthem: false, enabled: true, lastTriggeredDate: null },
+        { id: "sch-2100", time: "21:00", title: "Pengumuman Jam Istirahat Malam Pasien", category: "umum", message: "Selamat malam. Memasuki waktu istirahat pasien. Mohon untuk mengecilkan volume suara, meredupkan lampu kamar yang tidak diperlukan, dan menjaga ketenangan di seluruh area bangsal.", playAnthem: false, enabled: true, lastTriggeredDate: null }
+      ];
+
+      var schedules = defaultSchedules;
+      try {
+        var savedSch = localStorage.getItem("medicall_id_daily_schedules_v1");
+        if (savedSch) {
+          var p = JSON.parse(savedSch);
+          if (Array.isArray(p) && p.length > 0) schedules = p;
+        }
+      } catch (e) {}
+
+      var logs = [
+        { id: "log-1", timestamp: now - 42 * 60000, ward: "Melati", room: "Kamar 101", bed: "Bed A", patientName: "Siti Aminah", callType: "perawat", responseSeconds: 54, statusText: "Ditangani (Sesuai SLA)", note: "Penggantian cairan infus NaCl 0,9% dan evaluasi nyeri luka operasi." },
+        { id: "log-2", timestamp: now - 28 * 60000, ward: "IGD", room: "IGD-01", bed: "Bed A", patientName: "Rina Kusuma", callType: "medis", responseSeconds: 38, statusText: "Ditangani (Sesuai SLA)", note: "Rekam EKG 12-lead segera dilakukan, dokter jaga IGD mengevaluasi troponin." },
+        { id: "log-3", timestamp: now - 14 * 60000, ward: "ICU", room: "ICU-02", bed: "Bed 2", patientName: "Kartini Putri", callType: "darurat", responseSeconds: 26, statusText: "Ditangani (Sesuai SLA)", note: "Alarm saturasi ditindaklanjuti; suction jalan napas & penyesuaian FiO2." }
+      ];
+
+      var state = {
+        wardFilter: "Semua",
+        statusFilter: "Semua",
+        searchQuery: "",
+        voiceEnabled: true,
+        autoScheduleEnabled: true,
+        volume: 0.8,
+        isPlayingAnthem: false,
+        codeBlue: null,
+        codeBlueModalOpen: false
+      };
+
+      var NOTE_FREQ = { A3: 220.0, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, "F#4": 369.99, G4: 392.0, A4: 440.0, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25 };
+      var INDONESIA_RAYA = [
+        [NOTE_FREQ.B3, 0.5], [NOTE_FREQ.C4, 0.5], [NOTE_FREQ.D4, 1.5], [NOTE_FREQ.B4, 0.5], [NOTE_FREQ.B4, 0.5], [NOTE_FREQ.A4, 0.5], [NOTE_FREQ.A4, 0.5], [NOTE_FREQ.G4, 1.5],
+        [NOTE_FREQ.D4, 0.5], [NOTE_FREQ.D4, 0.5], [NOTE_FREQ.D4, 0.5], [NOTE_FREQ.E4, 1.0], [NOTE_FREQ.D4, 0.5], [NOTE_FREQ.C4, 0.5], [NOTE_FREQ.B3, 0.5], [NOTE_FREQ.A3, 1.5],
+        [NOTE_FREQ.A3, 0.5], [NOTE_FREQ.B3, 0.5], [NOTE_FREQ.C4, 1.5], [NOTE_FREQ.A4, 0.5], [NOTE_FREQ.A4, 0.5], [NOTE_FREQ.G4, 0.5], [NOTE_FREQ.G4, 0.5], [NOTE_FREQ["F#4"], 1.0],
+        [NOTE_FREQ.E4, 0.5], [NOTE_FREQ.D4, 0.5], [NOTE_FREQ.D4, 0.5], [NOTE_FREQ["F#4"], 1.0], [NOTE_FREQ.E4, 0.5], [NOTE_FREQ.D4, 0.5], [NOTE_FREQ.C4, 0.5], [NOTE_FREQ.B3, 1.5],
+        [NOTE_FREQ.B3, 0.5], [NOTE_FREQ.C4, 0.5], [NOTE_FREQ.D4, 1.5], [NOTE_FREQ.B4, 0.5], [NOTE_FREQ.B4, 0.5], [NOTE_FREQ.A4, 0.5], [NOTE_FREQ.A4, 0.5], [NOTE_FREQ.G4, 1.5],
+        [NOTE_FREQ.D4, 0.5], [NOTE_FREQ.D4, 0.5], [NOTE_FREQ.D4, 0.5], [NOTE_FREQ.E4, 1.0], [NOTE_FREQ.D4, 0.5], [NOTE_FREQ.G4, 0.5], [NOTE_FREQ.A4, 0.5], [NOTE_FREQ["F#4"], 0.5], [NOTE_FREQ.E4, 1.5],
+        [NOTE_FREQ.E4, 0.5], [NOTE_FREQ.E4, 0.5], [NOTE_FREQ.C5, 1.5], [NOTE_FREQ.C5, 0.5], [NOTE_FREQ.B4, 0.5], [NOTE_FREQ.A4, 0.5], [NOTE_FREQ.D5, 1.0], [NOTE_FREQ.G4, 0.5], [NOTE_FREQ["F#4"], 0.5], [NOTE_FREQ.E4, 1.0], [NOTE_FREQ.D4, 0.5], [NOTE_FREQ.C5, 0.5], [NOTE_FREQ.B4, 0.5], [NOTE_FREQ.A4, 0.5], [NOTE_FREQ.G4, 2.0],
+        [NOTE_FREQ.G4, 1.5], [NOTE_FREQ.G4, 0.5], [NOTE_FREQ.C5, 1.0], [NOTE_FREQ.E5, 1.5], [NOTE_FREQ.E5, 0.5], [NOTE_FREQ.E5, 0.5], [NOTE_FREQ.E5, 0.5], [NOTE_FREQ.E5, 0.5], [NOTE_FREQ.D5, 1.0], [NOTE_FREQ.B4, 1.5], [NOTE_FREQ.B4, 0.5], [NOTE_FREQ.B4, 0.5], [NOTE_FREQ.D5, 0.5], [NOTE_FREQ.D5, 1.0],
+        [NOTE_FREQ.C5, 1.0], [NOTE_FREQ.A4, 0.5], [NOTE_FREQ.A4, 0.5], [NOTE_FREQ.A4, 0.5], [NOTE_FREQ.D5, 0.5], [NOTE_FREQ.C5, 0.5], [NOTE_FREQ.B4, 0.5], [NOTE_FREQ.G4, 2.0],
+        [NOTE_FREQ.G4, 1.5], [NOTE_FREQ.G4, 0.5], [NOTE_FREQ.C5, 1.0], [NOTE_FREQ.E5, 1.5], [NOTE_FREQ.E5, 0.5], [NOTE_FREQ.E5, 0.5], [NOTE_FREQ.E5, 0.5], [NOTE_FREQ.E5, 0.5], [NOTE_FREQ.D5, 1.0], [NOTE_FREQ.B4, 1.5], [NOTE_FREQ.B4, 0.5], [NOTE_FREQ.B4, 0.5], [NOTE_FREQ.D5, 0.5], [NOTE_FREQ.D5, 1.0],
+        [NOTE_FREQ.D5, 1.0], [NOTE_FREQ.D5, 0.5], [NOTE_FREQ.D5, 0.5], [NOTE_FREQ.C5, 0.5], [NOTE_FREQ.B4, 0.5], [NOTE_FREQ.A4, 1.0], [NOTE_FREQ.B4, 0.5], [NOTE_FREQ.A4, 0.5], [NOTE_FREQ.G4, 3.0]
+      ];
+
+      // Audio Engine
+      var audioCtx = null;
+      var speechQueue = [];
+      var isSpeaking = false;
+      var anthemNodes = [];
+      var anthemTimer = null;
+      var schTimer = null;
+      var sirenInterval = null;
+      var cbSpeechInterval = null;
+
+      function getCtx() {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playTone(freq, offset, dur, type, peak) {
+        var ctx = getCtx();
+        if (!ctx || state.volume <= 0.01) return;
+        var t = ctx.currentTime + offset;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        var g = (peak || 0.32) * state.volume;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.001, g), t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      function playWarmBell(freq, offset, dur, peak) {
+        var ctx = getCtx();
+        if (!ctx || state.volume <= 0.01) return;
+        var t = ctx.currentTime + offset;
+        var filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1900, t);
+        filter.connect(ctx.destination);
+
+        var osc1 = ctx.createOscillator();
+        var g1 = ctx.createGain();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(freq, t);
+        var eff = (peak || 0.26) * state.volume;
+        g1.gain.setValueAtTime(0.0001, t);
+        g1.gain.exponentialRampToValueAtTime(Math.max(0.001, eff), t + 0.025);
+        g1.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc1.connect(g1); g1.connect(filter);
+        osc1.start(t); osc1.stop(t + dur + 0.03);
+
+        var osc2 = ctx.createOscillator();
+        var g2 = ctx.createGain();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(freq * 2, t);
+        g2.gain.setValueAtTime(0.0001, t);
+        g2.gain.exponentialRampToValueAtTime(Math.max(0.001, eff * 0.18), t + 0.02);
+        g2.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(dur * 0.55, 0.45));
+        osc2.connect(g2); g2.connect(filter);
+        osc2.start(t); osc2.stop(t + dur + 0.03);
+      }
+
+      function playScheduleChime() {
+        playWarmBell(392.0, 0, 0.75, 0.24);
+        playWarmBell(493.88, 0.26, 0.75, 0.24);
+        playWarmBell(587.33, 0.52, 0.85, 0.25);
+        playWarmBell(783.99, 0.78, 1.15, 0.27);
+      }
+
+      function playChime(urgency) {
+        if (urgency === "perawat") {
+          playWarmBell(523.25, 0, 0.65, 0.25);
+          playWarmBell(659.25, 0.24, 0.85, 0.27);
+        } else if (urgency === "medis") {
+          playWarmBell(659.25, 0, 0.45, 0.26);
+          playWarmBell(783.99, 0.2, 0.45, 0.26);
+          playWarmBell(987.77, 0.4, 0.75, 0.28);
+        } else if (urgency === "darurat") {
+          playWarmBell(880, 0, 0.35, 0.26);
+          playWarmBell(698.46, 0.18, 0.35, 0.24);
+          playWarmBell(880, 0.42, 0.35, 0.26);
+          playWarmBell(1046.5, 0.6, 0.75, 0.28);
+        } else if (urgency === "code_blue") {
+          playCodeBlueBurst();
+        }
+      }
+
+      function playCodeBlueBurst() {
+        var ctx = getCtx();
+        if (!ctx || state.volume <= 0.01) return;
+        var t = ctx.currentTime;
+        var filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1600, t);
+        filter.connect(ctx.destination);
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(660, t);
+        osc.frequency.linearRampToValueAtTime(880, t + 0.38);
+        osc.frequency.linearRampToValueAtTime(660, t + 0.76);
+        osc.frequency.linearRampToValueAtTime(880, t + 1.14);
+        var lvl = 0.24 * state.volume;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.001, lvl), t + 0.05);
+        gain.gain.setValueAtTime(Math.max(0.001, lvl), t + 1.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.25);
+        osc.connect(gain);
+        gain.connect(filter);
+        osc.start(t);
+        osc.stop(t + 1.28);
+      }
+
+      function playIndonesiaRaya() {
+        stopAnthem();
+        var ctx = getCtx();
+        if (!ctx) return;
+        var beatSec = 60 / 98;
+        var offset = 0.12;
+        var filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(2200, ctx.currentTime);
+        filter.connect(ctx.destination);
+        state.isPlayingAnthem = true;
+        syncAudioUI();
+
+        for (var i = 0; i < INDONESIA_RAYA.length; i++) {
+          var freq = INDONESIA_RAYA[i][0];
+          var beats = INDONESIA_RAYA[i][1];
+          var dur = beats * beatSec;
+          if (freq > 0 && state.volume > 0.01) {
+            var st = ctx.currentTime + offset;
+            var sp = st + Math.max(0.08, dur * 0.92);
+            var osc1 = ctx.createOscillator();
+            var g1 = ctx.createGain();
+            osc1.type = "triangle";
+            osc1.frequency.setValueAtTime(freq, st);
+            var pk = 0.26 * state.volume;
+            g1.gain.setValueAtTime(0.0001, st);
+            g1.gain.exponentialRampToValueAtTime(Math.max(0.001, pk), st + 0.03);
+            g1.gain.setValueAtTime(Math.max(0.001, pk * 0.85), Math.max(st + 0.04, sp - 0.06));
+            g1.gain.exponentialRampToValueAtTime(0.0001, sp);
+            osc1.connect(g1);
+            g1.connect(filter);
+            osc1.start(st);
+            osc1.stop(sp + 0.02);
+            anthemNodes.push(osc1);
+
+            var osc2 = ctx.createOscillator();
+            var g2 = ctx.createGain();
+            osc2.type = "sine";
+            osc2.frequency.setValueAtTime(freq / 2, st);
+            var bpk = 0.12 * state.volume;
+            g2.gain.setValueAtTime(0.0001, st);
+            g2.gain.exponentialRampToValueAtTime(Math.max(0.001, bpk), st + 0.04);
+            g2.gain.exponentialRampToValueAtTime(0.0001, sp);
+            osc2.connect(g2);
+            g2.connect(filter);
+            osc2.start(st);
+            osc2.stop(sp + 0.02);
+            anthemNodes.push(osc2);
+          }
+          offset += dur;
+        }
+        anthemTimer = setTimeout(function () {
+          anthemNodes = [];
+          state.isPlayingAnthem = false;
+          syncAudioUI();
+        }, Math.ceil(offset * 1000) + 150);
+      }
+
+      function stopAnthem() {
+        if (schTimer) { clearTimeout(schTimer); schTimer = null; }
+        if (anthemTimer) { clearTimeout(anthemTimer); anthemTimer = null; }
+        for (var i = 0; i < anthemNodes.length; i++) {
+          try { anthemNodes[i].stop(); anthemNodes[i].disconnect(); } catch (e) {}
+        }
+        anthemNodes = [];
+        state.isPlayingAnthem = false;
+        syncAudioUI();
+      }
+
+      function syncAudioUI() {
+        var btn = document.getElementById("btn-stop-speech");
+        if (isSpeaking || state.isPlayingAnthem) btn.classList.remove("hidden");
+        else btn.classList.add("hidden");
+
+        var anthemBtn = document.getElementById("btn-play-anthem");
+        var anthemBanner = document.getElementById("anthem-banner");
+        if (state.isPlayingAnthem) {
+          anthemBtn.textContent = "Hentikan Indonesia Raya";
+          anthemBtn.className = "px-3 py-2 rounded-lg border border-red-300 bg-red-50 text-red-800 hover:bg-red-100 text-xs font-semibold whitespace-nowrap cursor-pointer";
+          if (!state.codeBlue) anthemBanner.classList.remove("hidden");
+        } else {
+          anthemBtn.textContent = "Putar Indonesia Raya";
+          anthemBtn.className = "px-3 py-2 rounded-lg border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100 text-xs font-semibold whitespace-nowrap cursor-pointer";
+          anthemBanner.classList.add("hidden");
+        }
+      }
+
+      function processSpeechQueue() {
+        if (!state.voiceEnabled || isSpeaking || speechQueue.length === 0 || !("speechSynthesis" in window)) return;
+        var item = speechQueue.shift();
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.lang = "id-ID";
+        u.volume = state.volume;
+        u.rate = item.priority === "critical" ? 1.02 : 0.98;
+        var voices = window.speechSynthesis.getVoices();
+        var idVoice = voices.find(function (v) { return v.lang.toLowerCase().indexOf("id") === 0; });
+        if (idVoice) u.voice = idVoice;
+        isSpeaking = true;
+        syncAudioUI();
+        u.onend = function () {
+          isSpeaking = false;
+          syncAudioUI();
+          if (item.onDone) item.onDone();
+          setTimeout(processSpeechQueue, 250);
+        };
+        u.onerror = function () {
+          isSpeaking = false;
+          syncAudioUI();
+          if (item.onDone) item.onDone();
+          setTimeout(processSpeechQueue, 250);
+        };
+        window.speechSynthesis.speak(u);
+      }
+
+      function enqueueSpeech(text, priority, onDone) {
+        if (!state.voiceEnabled || !("speechSynthesis" in window)) {
+          if (onDone) onDone();
+          return;
+        }
+        if (priority === "critical") {
+          speechQueue = speechQueue.filter(function (x) { return x.priority === "critical"; });
+          window.speechSynthesis.cancel();
+          isSpeaking = false;
+        }
+        speechQueue.push({ text: text, priority: priority || "normal", onDone: onDone });
+        processSpeechQueue();
+      }
+
+      function stopSpeech() {
+        speechQueue = [];
+        isSpeaking = false;
+        syncAudioUI();
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      }
+
+      function triggerScheduledBroadcast(item) {
+        stopAnthem();
+        playScheduleChime();
+        schTimer = setTimeout(function () {
+          if (item.playAnthem) {
+            enqueueSpeech(item.message, "normal", function () {
+              playIndonesiaRaya();
+            });
+          } else {
+            enqueueSpeech(item.message, "normal");
+          }
+        }, 1050);
+      }
+
+      function announceCall(urgency, ward, room, bed) {
+        stopAnthem();
+        playChime(urgency);
+        var spokenRoom = room.replace("-", " ");
+        var msg = "";
+        var prio = "normal";
+        if (urgency === "perawat") msg = "Perhatian, panggilan perawat dari " + spokenRoom + ", " + bed + ", Bangsal " + ward + ".";
+        else if (urgency === "medis") { msg = "Perhatian, dibutuhkan bantuan medis segera di " + spokenRoom + ", " + bed + ", Bangsal " + ward + "."; prio = "high"; }
+        else if (urgency === "darurat") { msg = "Peringatan darurat kamar! Harap segera menuju " + spokenRoom + ", " + bed + ", Bangsal " + ward + "."; prio = "high"; }
+        setTimeout(function () { enqueueSpeech(msg, prio); }, 650);
+      }
+
+      function startCodeBlueAudio() {
+        stopAnthem();
+        stopCodeBlueAudio();
+        if (!state.codeBlue) return;
+        var cb = state.codeBlue;
+        var msg = "Code Blue! Code Blue! Keadaan darurat henti jantung di Bangsal " + cb.ward + ", " + cb.room.replace("-", " ") + ", " + cb.bed + ". Tim resusitasi segera menuju lokasi.";
+        if (!cb.sirenMuted) {
+          playCodeBlueBurst();
+          setTimeout(function () { if (state.codeBlue && !state.codeBlue.sirenMuted) enqueueSpeech(msg, "critical"); }, 900);
+        }
+        sirenInterval = setInterval(function () {
+          if (state.codeBlue && !state.codeBlue.sirenMuted) playCodeBlueBurst();
+        }, 2400);
+        cbSpeechInterval = setInterval(function () {
+          if (state.codeBlue && !state.codeBlue.sirenMuted) enqueueSpeech(msg, "critical");
+        }, 10000);
+      }
+
+      function stopCodeBlueAudio() {
+        if (sirenInterval) { clearInterval(sirenInterval); sirenInterval = null; }
+        if (cbSpeechInterval) { clearInterval(cbSpeechInterval); cbSpeechInterval = null; }
+        stopSpeech();
+      }
+
+      // Formatters
+      function fmtMMSS(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+      }
+      function fmtHHMM(ts) {
+        var d = new Date(ts);
+        return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      }
+      function fmtDate(ts) {
+        var d = new Date(ts);
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function fmtTime(ts) {
+        return new Date(ts).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+      }
+      function fmtHuman(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return m === 0 ? r + " dtk" : m + " mnt " + r + " dtk";
+      }
+      function callLabel(st) {
+        return ({ normal: "Normal", perawat: "Panggilan Perawat", medis: "Bantuan Medis", darurat: "Darurat Kamar", code_blue: "CODE BLUE", pengumuman: "Pengumuman Terjadwal", lagu_nasional: "Lagu Indonesia Raya" })[st] || st;
+      }
+      function catLabel(c) {
+        return ({ peraturan: "Peraturan RS", besuk: "Jam Besuk", indonesia_raya: "Lagu Kebangsaan", umum: "Pengumuman Umum" })[c] || c;
+      }
+
+      function saveSchedules() {
+        try { localStorage.setItem("medicall_id_daily_schedules_v1", JSON.stringify(schedules)); } catch (e) {}
+      }
+
+      function checkAutoSchedules(cur) {
+        if (!state.autoScheduleEnabled || state.codeBlue) return;
+        var hhmm = fmtHHMM(cur);
+        var today = fmtDate(cur);
+        var changed = false;
+        for (var i = 0; i < schedules.length; i++) {
+          var s = schedules[i];
+          if (s.enabled && s.time === hhmm && s.lastTriggeredDate !== today) {
+            s.lastTriggeredDate = today;
+            changed = true;
+            triggerScheduledBroadcast(s);
+            logs.unshift({
+              id: "log-sch-" + cur + "-" + s.id,
+              timestamp: cur,
+              ward: "Semua Area",
+              room: "Sentral PA",
+              bed: "—",
+              patientName: s.title,
+              callType: s.playAnthem ? "lagu_nasional" : "pengumuman",
+              responseSeconds: 0,
+              statusText: "Otomatis (" + s.time + " WIB)",
+              note: s.message
+            });
+          }
+        }
+        if (changed) saveSchedules();
+      }
+
+      function createChecklist() {
+        return [
+          { id: "c1", label: "Aktivasi Tim Code Blue & Trolley Resusitasi", detail: "Pastikan dokter jaga, perawat primer, dan defibrilator berada di sisi pasien.", checked: false, checkedAt: null },
+          { id: "c2", label: "Cek Kesadaran, Napas & Nadi Karotis (< 10 dtk)", detail: "Konfirmasi henti napas atau henti jantung sebelum memulai kompresi.", checked: false, checkedAt: null },
+          { id: "c3", label: "Kompresi Dada Berkualitas Tinggi (RJP 30:2)", detail: "Kecepatan 100–120x/menit, kedalaman 5–6 cm, recoil dada penuh.", checked: false, checkedAt: null },
+          { id: "c4", label: "Manajemen Airway & Oksigenasi 100%", detail: "Bag-valve-mask (BVM) atau persiapan intubasi endotrakeal.", checked: false, checkedAt: null },
+          { id: "c5", label: "Akses Intravena (IV) / Intraoseus (IO) Paten", detail: "Siapkan jalur bolus cairan dan pemberian obat emergensi.", checked: false, checkedAt: null },
+          { id: "c6", label: "Monitor Irama EKG & Defibrilasi (Jika Shockable)", detail: "Evaluasi VF/pVT vs Asistol/PEA; siapkan kejut listrik bila terindikasi.", checked: false, checkedAt: null },
+          { id: "c7", label: "Pemberian Obat ACLS (Epinefrin / Amiodaron)", detail: "Catat dosis dan waktu pemberian setiap siklus 3–5 menit.", checked: false, checkedAt: null }
+        ];
+      }
+
+      function renderAll() {
+        var cur = Date.now();
+        checkAutoSchedules(cur);
+        document.getElementById("live-clock").textContent = fmtTime(cur) + " WIB";
+
+        var normalCount = units.filter(function (u) { return u.status === "normal"; }).length;
+        var activeUnits = units.filter(function (u) { return u.status !== "normal"; });
+        var pCount = activeUnits.filter(function (u) { return u.status === "perawat"; }).length;
+        var mCount = activeUnits.filter(function (u) { return u.status === "medis"; }).length;
+        var dCount = activeUnits.filter(function (u) { return u.status === "darurat"; }).length;
+
+        document.getElementById("stat-normal").textContent = String(normalCount);
+        document.getElementById("stat-total").textContent = "dari " + units.length + " unit";
+        document.getElementById("stat-active").textContent = String(activeUnits.length);
+        document.getElementById("stat-active-breakdown").textContent = pCount + "P · " + mCount + "M · " + dCount + "D";
+
+        var clinicalLogs = logs.filter(function (l) { return l.callType !== "pengumuman" && l.callType !== "lagu_nasional"; });
+        var avgSec = clinicalLogs.length > 0 ? Math.round(clinicalLogs.reduce(function (a, b) { return a + b.responseSeconds; }, 0) / clinicalLogs.length) : 0;
+        document.getElementById("stat-sla").textContent = clinicalLogs.length > 0 ? fmtHuman(avgSec) : "—";
+        document.getElementById("stat-sla-count").textContent = "Berdasarkan " + clinicalLogs.length + " panggilan pasien selesai";
+
+        var cbCard = document.getElementById("stat-code-blue-card");
+        var cbStatus = document.getElementById("stat-cb-status");
+        var cbTimer = document.getElementById("stat-cb-timer");
+        var cbDesc = document.getElementById("stat-cb-desc");
+        var headerBtn = document.getElementById("btn-header-code-blue");
+        var banner = document.getElementById("code-blue-banner");
+
+        if (state.codeBlue) {
+          var el = Math.floor((cur - state.codeBlue.startedAt) / 1000);
+          cbCard.className = "rounded-xl border border-red-400 bg-red-50 p-4";
+          cbStatus.textContent = "AKTIF";
+          cbStatus.className = "text-xl font-bold tracking-tight text-red-700";
+          cbTimer.textContent = fmtMMSS(el);
+          cbTimer.classList.remove("hidden");
+          cbDesc.textContent = state.codeBlue.ward + " · " + state.codeBlue.room + " · " + state.codeBlue.bed;
+          headerBtn.textContent = "CODE BLUE (" + fmtMMSS(el) + ")";
+          document.getElementById("modal-cb-timer").textContent = fmtMMSS(el);
+          if (!state.codeBlueModalOpen) {
+            banner.classList.remove("hidden");
+            document.getElementById("code-blue-banner-text").textContent =
+              "CODE BLUE AKTIF di Bangsal " + state.codeBlue.ward + " · " + state.codeBlue.room + " · " + state.codeBlue.bed + " (" + state.codeBlue.patientName + ") — Durasi " + fmtMMSS(el);
+          } else {
+            banner.classList.add("hidden");
+          }
+        } else {
+          cbCard.className = "rounded-xl border border-slate-200 bg-white p-4";
+          cbStatus.textContent = "Siaga";
+          cbStatus.className = "text-xl font-bold tracking-tight text-slate-900";
+          cbTimer.classList.add("hidden");
+          cbDesc.textContent = "Tidak ada aktivasi resusitasi darurat";
+          headerBtn.textContent = "CODE BLUE";
+          banner.classList.add("hidden");
+        }
+
+        renderFilters();
+        renderUnits(cur);
+        renderSchedules(cur);
+        renderLogs();
+      }
+
+      function renderFilters() {
+        var wards = ["Semua", "Melati", "Mawar", "ICU", "IGD"];
+        document.getElementById("ward-filters").innerHTML = wards.map(function (w) {
+          var cnt = w === "Semua" ? units.length : units.filter(function (u) { return u.ward === w; }).length;
+          var active = state.wardFilter === w;
+          return '<button type="button" data-ward="' + w + '" class="px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ' +
+            (active ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900") + '">' +
+            (w === "Semua" ? "Semua Bangsal" : w) + ' <span class="font-mono tabular-nums text-slate-400">(' + cnt + ')</span></button>';
+        }).join("");
+
+        var statuses = [{ id: "Semua", label: "Semua" }, { id: "Aktif", label: "Panggilan Aktif" }, { id: "Normal", label: "Normal" }];
+        document.getElementById("status-filters").innerHTML = statuses.map(function (s) {
+          var active = state.statusFilter === s.id;
+          return '<button type="button" data-status="' + s.id + '" class="px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ' +
+            (active ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900") + '">' + s.label + "</button>";
+        }).join("");
+      }
+
+      function renderUnits(cur) {
+        var q = state.searchQuery.trim().toLowerCase();
+        var filtered = units.filter(function (u) {
+          if (state.wardFilter !== "Semua" && u.ward !== state.wardFilter) return false;
+          if (state.statusFilter === "Aktif" && u.status === "normal") return false;
+          if (state.statusFilter === "Normal" && u.status !== "normal") return false;
+          if (q) {
+            var hay = (u.patientName + " " + u.room + " " + u.bed + " " + u.ward + " " + u.diagnosis).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        var grid = document.getElementById("unit-grid");
+        if (filtered.length === 0) {
+          grid.innerHTML = '<div class="col-span-full py-12 text-center text-sm text-slate-600">Tidak ada unit kamar yang cocok dengan filter.</div>';
+          return;
+        }
+
+        var bgMap = { normal: "bg-white border-slate-200", perawat: "bg-sky-50/70 border-sky-300", medis: "bg-amber-50/75 border-amber-300", darurat: "bg-rose-50/85 border-rose-300", code_blue: "bg-red-50 border-red-500" };
+        var txtMap = { normal: "text-emerald-700", perawat: "text-sky-800", medis: "text-amber-800", darurat: "text-rose-800", code_blue: "text-red-700 font-bold" };
+
+        grid.innerHTML = filtered.map(function (u) {
+          var elapsed = u.calledAt ? Math.max(0, Math.floor((cur - u.calledAt) / 1000)) : 0;
+          var timeRow = (u.status !== "normal" && u.calledAt)
+            ? '<div class="flex items-center justify-between text-xs pt-2 border-t border-slate-200/70"><span class="text-slate-600">Panggilan masuk <span class="font-mono tabular-nums font-medium text-slate-900">' + fmtTime(u.calledAt) + '</span></span><span class="font-mono tabular-nums font-semibold text-slate-900">+' + fmtMMSS(elapsed) + '</span></div>'
+            : "";
+
+          var actions = "";
+          if (u.status === "normal") {
+            actions =
+              '<div class="grid grid-cols-3 gap-1.5">' +
+                '<button type="button" data-action="call" data-id="' + u.id + '" data-type="perawat" class="px-2 py-2 text-xs font-medium rounded-lg border border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100 whitespace-nowrap cursor-pointer">Perawat</button>' +
+                '<button type="button" data-action="call" data-id="' + u.id + '" data-type="medis" class="px-2 py-2 text-xs font-medium rounded-lg border border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 whitespace-nowrap cursor-pointer">Medis</button>' +
+                '<button type="button" data-action="call" data-id="' + u.id + '" data-type="darurat" class="px-2 py-2 text-xs font-medium rounded-lg border border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 whitespace-nowrap cursor-pointer">Darurat</button>' +
+              '</div>' +
+              '<button type="button" data-action="cb" data-id="' + u.id + '" class="w-full py-2 px-3 text-xs font-semibold rounded-lg border border-red-200 bg-white text-red-700 hover:bg-red-600 hover:text-white whitespace-nowrap cursor-pointer">Aktifkan Code Blue</button>';
+          } else {
+            var resolveBtn = u.status !== "code_blue"
+              ? '<button type="button" data-action="resolve" data-id="' + u.id + '" class="w-full py-2 px-3 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 whitespace-nowrap cursor-pointer">Tangani / Selesai</button>'
+              : "";
+            var escBtn = (u.status !== "darurat" && u.status !== "code_blue")
+              ? '<button type="button" data-action="call" data-id="' + u.id + '" data-type="darurat" class="py-1.5 px-2.5 text-xs font-medium rounded-lg border border-rose-300 bg-white text-rose-800 hover:bg-rose-100 whitespace-nowrap cursor-pointer">Eskalasi Darurat</button>'
+              : "";
+            var cbCol = (u.status === "darurat" || u.status === "code_blue") ? "col-span-2" : "";
+            actions = resolveBtn + '<div class="grid grid-cols-2 gap-1.5">' + escBtn +
+              '<button type="button" data-action="cb" data-id="' + u.id + '" class="' + cbCol + ' py-1.5 px-2.5 text-xs font-semibold rounded-lg bg-red-600 text-white hover:bg-red-700 whitespace-nowrap cursor-pointer">' +
+              (u.status === "code_blue" ? "Buka Panel Code Blue" : "Code Blue") + '</button></div>';
+          }
+
+          return (
+            '<article class="rounded-xl border p-4 flex flex-col justify-between gap-4 ' + bgMap[u.status] + '">' +
+              '<div class="space-y-3">' +
+                '<div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-200/80">' +
+                  '<div class="text-xs font-medium text-slate-600"><span class="text-slate-900 font-semibold">' + u.ward + '</span> · <span class="font-mono tabular-nums">' + u.room + '</span> · ' + u.bed + '</div>' +
+                  '<div class="text-xs font-semibold shrink-0 ' + txtMap[u.status] + '">' + callLabel(u.status) + '</div>' +
+                '</div>' +
+                '<div><h3 class="text-base font-semibold text-slate-900 leading-snug">' + u.patientName + '</h3><p class="text-xs text-slate-600 mt-1 leading-relaxed">' + u.diagnosis + '</p></div>' +
+                timeRow +
+              '</div>' +
+              '<div class="pt-2 border-t border-slate-200/80 space-y-2">' + actions + '</div>' +
+            '</article>'
+          );
+        }).join("");
+      }
+
+      function renderSchedules(cur) {
+        var sorted = schedules.slice().sort(function (a, b) { return a.time.localeCompare(b.time); });
+        var curHHMM = fmtHHMM(cur);
+        var activeOnes = sorted.filter(function (s) { return s.enabled; });
+        var next = activeOnes.find(function (s) { return s.time > curHHMM; }) || activeOnes[0];
+        var nextLabel = document.getElementById("next-schedule-label");
+        if (next && state.autoScheduleEnabled) {
+          nextLabel.innerHTML = '· Berikutnya: <span class="font-mono tabular-nums font-semibold text-slate-900">' + next.time + ' WIB</span> (' + next.title + ')';
+        } else {
+          nextLabel.textContent = "";
+        }
+
+        var list = document.getElementById("schedule-list");
+        if (sorted.length === 0) {
+          list.innerHTML = '<div class="px-6 py-10 text-center text-xs text-slate-500">Belum ada jadwal pengumuman harian.</div>';
+          return;
+        }
+        list.innerHTML = sorted.map(function (item) {
+          var catCls = item.category === "indonesia_raya" ? "text-red-700 font-semibold" : item.category === "besuk" ? "text-sky-700 font-semibold" : "text-slate-600 font-medium";
+          return (
+            '<div class="px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 ' + (item.enabled ? "bg-white" : "bg-slate-50/75 opacity-75") + '">' +
+              '<div class="flex items-start gap-4 min-w-0">' +
+                '<div class="font-mono tabular-nums text-sm font-bold text-slate-900 pt-0.5 shrink-0 w-14">' + item.time + '</div>' +
+                '<div class="min-w-0 space-y-0.5">' +
+                  '<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">' +
+                    '<span class="font-semibold text-slate-900">' + item.title + '</span>' +
+                    '<span class="text-slate-300">·</span>' +
+                    '<span class="' + catCls + '">' + catLabel(item.category) + '</span>' +
+                    (item.playAnthem ? '<span class="text-slate-300">·</span><span class="text-slate-600">Audio Instrumental + Pengumuman</span>' : '') +
+                  '</div>' +
+                  '<p class="text-xs text-slate-600 leading-relaxed">' + item.message + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-2 shrink-0 self-end md:self-center">' +
+                '<button type="button" data-sch-toggle="' + item.id + '" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap cursor-pointer ' +
+                  (item.enabled ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-100") + '">' +
+                  (item.enabled ? "Aktif" : "Nonaktif") + '</button>' +
+                '<button type="button" data-sch-play="' + item.id + '" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap cursor-pointer">Putar Sekarang</button>' +
+                '<button type="button" data-sch-del="' + item.id + '" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:text-red-700 hover:bg-red-50 cursor-pointer">Hapus</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderLogs() {
+        var container = document.getElementById("log-container");
+        if (logs.length === 0) {
+          container.innerHTML = '<div class="px-6 py-12 text-center text-xs text-slate-500">Belum ada catatan riwayat panggilan.</div>';
+          return;
+        }
+        var rows = logs.map(function (l) {
+          var isBroadcast = l.callType === "pengumuman" || l.callType === "lagu_nasional";
+          var cls = l.callType === "code_blue" ? "text-red-700 font-bold" : l.callType === "lagu_nasional" ? "text-red-700 font-semibold" : l.callType === "pengumuman" ? "text-slate-800 font-semibold" : l.callType === "darurat" ? "text-rose-700 font-semibold" : l.callType === "medis" ? "text-amber-700 font-semibold" : "text-sky-700 font-semibold";
+          var loc = isBroadcast ? (l.ward + " · " + l.room) : (l.ward + " · " + l.room + " · " + l.bed);
+          return '<tr class="hover:bg-slate-50/75">' +
+            '<td class="py-3 px-4 font-mono tabular-nums text-slate-700 whitespace-nowrap">' + fmtTime(l.timestamp) + '</td>' +
+            '<td class="py-3 px-4 whitespace-nowrap"><div class="font-semibold text-slate-900">' + loc + '</div><div class="text-slate-500">' + l.patientName + '</div></td>' +
+            '<td class="py-3 px-4 whitespace-nowrap ' + cls + '">' + callLabel(l.callType) + '</td>' +
+            '<td class="py-3 px-4 font-mono tabular-nums text-right font-semibold text-slate-900 whitespace-nowrap">' + (isBroadcast ? "—" : fmtHuman(l.responseSeconds)) + '</td>' +
+            '<td class="py-3 px-4 text-slate-700 whitespace-nowrap">' + l.statusText + '</td>' +
+            '<td class="py-3 px-4 text-slate-600 min-w-[240px]">' + l.note + '</td>' +
+          '</tr>';
+        }).join("");
+
+        container.innerHTML =
+          '<div class="overflow-x-auto"><table class="w-full text-left border-collapse">' +
+            '<thead><tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">' +
+              '<th class="py-2.5 px-4 whitespace-nowrap">Waktu Kejadian</th>' +
+              '<th class="py-2.5 px-4 whitespace-nowrap">Lokasi &amp; Pasien</th>' +
+              '<th class="py-2.5 px-4 whitespace-nowrap">Jenis Panggilan</th>' +
+              '<th class="py-2.5 px-4 whitespace-nowrap text-right">Waktu Respons</th>' +
+              '<th class="py-2.5 px-4 whitespace-nowrap">Status</th>' +
+              '<th class="py-2.5 px-4">Catatan Penanganan</th>' +
+            '</tr></thead>' +
+            '<tbody class="divide-y divide-slate-200 text-xs">' + rows + '</tbody>' +
+          '</table></div>';
+      }
+
+      function renderCodeBlueModal() {
+        var modal = document.getElementById("code-blue-modal");
+        if (!state.codeBlue || !state.codeBlueModalOpen) { modal.classList.add("hidden"); return; }
+        modal.classList.remove("hidden");
+        var cb = state.codeBlue;
+        document.getElementById("modal-cb-location").textContent = "Bangsal " + cb.ward + " · " + cb.room + " · " + cb.bed;
+        document.getElementById("modal-cb-patient").innerHTML = 'Pasien: <span class="font-semibold">' + cb.patientName + '</span> · Dipicu pukul <span class="font-mono tabular-nums font-semibold">' + fmtTime(cb.startedAt) + '</span>';
+        document.getElementById("modal-cb-select").innerHTML = units.map(function (u) {
+          return '<option value="' + u.id + '"' + (u.id === cb.unitId ? " selected" : "") + '>Bangsal ' + u.ward + ' — ' + u.room + ' (' + u.bed + ') · ' + u.patientName + '</option>';
+        }).join("");
+        var done = cb.checklist.filter(function (c) { return c.checked; }).length;
+        document.getElementById("modal-cb-progress").textContent = "Tandai langkah resusitasi yang telah dilaksanakan (" + done + " dari " + cb.checklist.length + " langkah selesai)";
+        document.getElementById("btn-cb-mute").textContent = cb.sirenMuted ? "Sirene Dibisukan (Aktifkan Lagi)" : "Bisukan Sirene Sementara";
+        document.getElementById("modal-cb-checklist").innerHTML = cb.checklist.map(function (item) {
+          return '<button type="button" data-chk="' + item.id + '" class="w-full text-left p-3 rounded-xl border transition-colors flex items-start justify-between gap-3 cursor-pointer ' +
+            (item.checked ? "bg-emerald-50/70 border-emerald-300" : "bg-white border-slate-200 hover:bg-slate-50") + '">' +
+            '<div><div class="text-sm font-semibold ' + (item.checked ? "text-emerald-950" : "text-slate-900") + '">' + (item.checked ? "[✓] " : "[ ] ") + item.label + '</div><div class="text-xs text-slate-600 mt-0.5">' + item.detail + '</div></div>' +
+            (item.checkedAt ? '<span class="font-mono tabular-nums text-xs font-medium text-emerald-700 shrink-0">' + item.checkedAt + '</span>' : "") +
+          '</button>';
+        }).join("");
+        document.getElementById("modal-cb-note").value = cb.note;
+      }
+
+      // Actions
+      function triggerCall(unitId, type) {
+        var u = units.find(function (x) { return x.id === unitId; });
+        if (!u) return;
+        u.status = type; u.calledAt = Date.now();
+        announceCall(type, u.ward, u.room, u.bed);
+        renderAll();
+      }
+      function resolveCall(unitId) {
+        var u = units.find(function (x) { return x.id === unitId; });
+        if (!u || u.status === "normal") return;
+        var resolvedAt = Date.now();
+        var sec = u.calledAt ? Math.max(1, Math.round((resolvedAt - u.calledAt) / 1000)) : 1;
+        var notes = { perawat: "Perawat jaga tiba di kamar pasien dan memenuhi kebutuhan pasien.", medis: "Evaluasi klinis dan tindakan medis awal telah diberikan.", darurat: "Penanganan darurat kamar diselesaikan, kondisi pasien terpantau stabil." };
+        logs.unshift({ id: "log-" + resolvedAt, timestamp: resolvedAt, ward: u.ward, room: u.room, bed: u.bed, patientName: u.patientName, callType: u.status, responseSeconds: sec, statusText: sec <= 180 ? "Ditangani (Sesuai SLA)" : "Ditangani (Melebihi SLA 3 mnt)", note: notes[u.status] || "Ditangani." });
+        u.status = "normal"; u.calledAt = null;
+        renderAll();
+      }
+      function triggerCodeBlue(unitId) {
+        if (state.codeBlue) {
+          if (unitId && unitId !== state.codeBlue.unitId) changeCodeBlueLocation(unitId);
+          state.codeBlueModalOpen = true; renderCodeBlueModal(); renderAll(); return;
+        }
+        var target = units.find(function (u) { return u.id === unitId; }) || units.find(function (u) { return u.ward === "IGD"; }) || units[0];
+        var startedAt = Date.now();
+        target.status = "code_blue"; target.calledAt = startedAt;
+        state.codeBlue = { unitId: target.id, ward: target.ward, room: target.room, bed: target.bed, patientName: target.patientName, startedAt: startedAt, sirenMuted: false, note: "", checklist: createChecklist() };
+        state.codeBlueModalOpen = true;
+        startCodeBlueAudio(); renderCodeBlueModal(); renderAll();
+      }
+      function changeCodeBlueLocation(newId) {
+        if (!state.codeBlue) return;
+        var oldU = units.find(function (u) { return u.id === state.codeBlue.unitId; });
+        var newU = units.find(function (u) { return u.id === newId; });
+        if (!newU) return;
+        if (oldU) { oldU.status = "normal"; oldU.calledAt = null; }
+        newU.status = "code_blue"; newU.calledAt = state.codeBlue.startedAt;
+        state.codeBlue.unitId = newU.id; state.codeBlue.ward = newU.ward; state.codeBlue.room = newU.room; state.codeBlue.bed = newU.bed; state.codeBlue.patientName = newU.patientName;
+        startCodeBlueAudio(); renderCodeBlueModal(); renderAll();
+      }
+
+      // Event Listeners
+      document.getElementById("ward-filters").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-ward]");
+        if (btn) { state.wardFilter = btn.getAttribute("data-ward"); renderAll(); }
+      });
+      document.getElementById("status-filters").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-status]");
+        if (btn) { state.statusFilter = btn.getAttribute("data-status"); renderAll(); }
+      });
+      document.getElementById("search-input").addEventListener("input", function (e) {
+        state.searchQuery = e.target.value; renderUnits(Date.now());
+      });
+      document.getElementById("unit-grid").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        var action = btn.getAttribute("data-action"), id = btn.getAttribute("data-id");
+        if (action === "call") triggerCall(id, btn.getAttribute("data-type"));
+        else if (action === "resolve") resolveCall(id);
+        else if (action === "cb") triggerCodeBlue(id);
+      });
+
+      document.getElementById("schedule-list").addEventListener("click", function (e) {
+        var tBtn = e.target.closest("button[data-sch-toggle]");
+        if (tBtn) {
+          var id = tBtn.getAttribute("data-sch-toggle");
+          var s = schedules.find(function (x) { return x.id === id; });
+          if (s) { s.enabled = !s.enabled; saveSchedules(); renderSchedules(Date.now()); }
+          return;
+        }
+        var pBtn = e.target.closest("button[data-sch-play]");
+        if (pBtn) {
+          var pid = pBtn.getAttribute("data-sch-play");
+          var item = schedules.find(function (x) { return x.id === pid; });
+          if (item) {
+            triggerScheduledBroadcast(item);
+            logs.unshift({ id: "log-sch-m-" + Date.now(), timestamp: Date.now(), ward: "Semua Area", room: "Sentral PA", bed: "—", patientName: item.title, callType: item.playAnthem ? "lagu_nasional" : "pengumuman", responseSeconds: 0, statusText: "Siaran Manual (" + item.time + " WIB)", note: item.message });
+            renderLogs();
+          }
+          return;
+        }
+        var dBtn = e.target.closest("button[data-sch-del]");
+        if (dBtn) {
+          var did = dBtn.getAttribute("data-sch-del");
+          schedules = schedules.filter(function (x) { return x.id !== did; });
+          saveSchedules(); renderSchedules(Date.now());
+        }
+      });
+
+      document.getElementById("btn-toggle-auto-sch").addEventListener("click", function (e) {
+        state.autoScheduleEnabled = !state.autoScheduleEnabled;
+        e.target.textContent = "Jadwal Otomatis: " + (state.autoScheduleEnabled ? "Aktif" : "Nonaktif");
+        e.target.className = state.autoScheduleEnabled
+          ? "px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold whitespace-nowrap cursor-pointer"
+          : "px-3 py-2 rounded-lg border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold whitespace-nowrap cursor-pointer";
+        renderSchedules(Date.now());
+      });
+
+      document.getElementById("btn-play-anthem").addEventListener("click", function () {
+        if (state.isPlayingAnthem) stopAnthem();
+        else {
+          playIndonesiaRaya();
+          logs.unshift({ id: "log-anthem-" + Date.now(), timestamp: Date.now(), ward: "Semua Area", room: "Sentral PA", bed: "—", patientName: "Pemutaran Lagu Kebangsaan Indonesia Raya", callType: "lagu_nasional", responseSeconds: 0, statusText: "Diputar Manual", note: "Instrumental Lagu Kebangsaan Indonesia Raya (W.R. Supratman) diputar ke seluruh area." });
+          renderLogs();
+        }
+      });
+      document.getElementById("btn-banner-stop-anthem").addEventListener("click", stopAnthem);
+
+      document.getElementById("btn-toggle-add-sch").addEventListener("click", function () {
+        document.getElementById("add-sch-form").classList.toggle("hidden");
+      });
+      document.getElementById("btn-cancel-sch").addEventListener("click", function () {
+        document.getElementById("add-sch-form").classList.add("hidden");
+      });
+      document.getElementById("add-sch-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var t = document.getElementById("sch-time").value;
+        var c = document.getElementById("sch-cat").value;
+        var title = document.getElementById("sch-title").value.trim();
+        var msg = document.getElementById("sch-msg").value.trim();
+        var err = document.getElementById("sch-error");
+        if (!t || !title || !msg) { err.textContent = "Lengkapi jam, judul, dan teks pengumuman terlebih dahulu."; err.classList.remove("hidden"); return; }
+        err.classList.add("hidden");
+        schedules.push({ id: "sch-" + Date.now(), time: t, title: title, category: c, message: msg, playAnthem: c === "indonesia_raya", enabled: true, lastTriggeredDate: null });
+        saveSchedules();
+        document.getElementById("sch-title").value = "";
+        document.getElementById("sch-msg").value = "";
+        document.getElementById("add-sch-form").classList.add("hidden");
+        renderSchedules(Date.now());
+      });
+
+      document.getElementById("btn-header-code-blue").addEventListener("click", function () { triggerCodeBlue(); });
+      document.getElementById("btn-reopen-code-blue").addEventListener("click", function () { state.codeBlueModalOpen = true; renderCodeBlueModal(); renderAll(); });
+      document.getElementById("btn-toggle-voice").addEventListener("click", function (e) {
+        state.voiceEnabled = !state.voiceEnabled;
+        if (!state.voiceEnabled) stopSpeech();
+        e.target.textContent = "Suara Otomatis: " + (state.voiceEnabled ? "Aktif" : "Nonaktif");
+      });
+      document.getElementById("volume-slider").addEventListener("input", function (e) {
+        state.volume = Number(e.target.value) / 100;
+        document.getElementById("volume-label").textContent = e.target.value + "%";
+      });
+      document.getElementById("btn-test-audio").addEventListener("click", function () {
+        playChime("perawat");
+        setTimeout(function () { enqueueSpeech("Uji sistem suara MediCall ID. Bel panggilan perawat dan pengumuman suara bahasa Indonesia berfungsi normal.", "normal"); }, 650);
+      });
+      document.getElementById("btn-stop-speech").addEventListener("click", function () { stopSpeech(); stopAnthem(); });
+
+      document.getElementById("modal-cb-select").addEventListener("change", function (e) { changeCodeBlueLocation(e.target.value); });
+      document.getElementById("modal-cb-checklist").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-chk]");
+        if (!btn || !state.codeBlue) return;
+        var item = state.codeBlue.checklist.find(function (c) { return c.id === btn.getAttribute("data-chk"); });
+        if (item) { item.checked = !item.checked; item.checkedAt = item.checked ? fmtTime(Date.now()) : null; renderCodeBlueModal(); }
+      });
+      document.getElementById("modal-cb-note").addEventListener("input", function (e) { if (state.codeBlue) state.codeBlue.note = e.target.value; });
+      document.getElementById("btn-cb-mute").addEventListener("click", function () {
+        if (!state.codeBlue) return;
+        state.codeBlue.sirenMuted = !state.codeBlue.sirenMuted;
+        if (state.codeBlue.sirenMuted) stopSpeech(); else startCodeBlueAudio();
+        renderCodeBlueModal();
+      });
+      document.getElementById("btn-cb-minimize").addEventListener("click", function () { state.codeBlueModalOpen = false; renderCodeBlueModal(); renderAll(); });
+      document.getElementById("btn-cb-end").addEventListener("click", function () {
+        if (!state.codeBlue) return;
+        stopCodeBlueAudio();
+        var endedAt = Date.now();
+        var dur = Math.max(1, Math.round((endedAt - state.codeBlue.startedAt) / 1000));
+        var done = state.codeBlue.checklist.filter(function (c) { return c.checked; });
+        var summary = done.length > 0 ? "Protokol selesai (" + done.length + "/" + state.codeBlue.checklist.length + "): " + done.map(function (c) { return c.label; }).join("; ") + "." : "Belum ada item checklist yang ditandai.";
+        var fullNote = state.codeBlue.note.trim() ? state.codeBlue.note.trim() + " — " + summary : summary;
+        logs.unshift({ id: "log-cb-" + endedAt, timestamp: endedAt, ward: state.codeBlue.ward, room: state.codeBlue.room, bed: state.codeBlue.bed, patientName: state.codeBlue.patientName, callType: "code_blue", responseSeconds: dur, statusText: "Code Blue Selesai (" + done.length + "/" + state.codeBlue.checklist.length + " protokol)", note: fullNote });
+        var u = units.find(function (x) { return x.id === state.codeBlue.unitId; });
+        if (u) { u.status = "normal"; u.calledAt = null; }
+        state.codeBlue = null; state.codeBlueModalOpen = false;
+        renderCodeBlueModal(); renderAll();
+      });
+
+      document.getElementById("btn-copy-log").addEventListener("click", function (e) {
+        if (logs.length === 0) return;
+        var text = "RINGKASAN LOG NURSE STATION — MEDICALL ID\n" + logs.map(function (l) {
+          return "[" + fmtTime(l.timestamp) + "] " + l.ward + " · " + l.room + " (" + l.patientName + ") | " + callLabel(l.callType) + " | " + l.statusText + " | Catatan: " + l.note;
+        }).join("\n");
+        if (navigator.clipboard) navigator.clipboard.writeText(text);
+        e.target.textContent = "Ringkasan Tersalin";
+        setTimeout(function () { e.target.textContent = "Salin Ringkasan"; }, 2000);
+      });
+      document.getElementById("btn-export-csv").addEventListener("click", function () {
+        if (logs.length === 0) return;
+        var rows = [["Waktu", "Bangsal", "Kamar", "Bed", "Pasien", "Jenis", "Respons (Detik)", "Status", "Catatan"]].concat(
+          logs.map(function (l) { return [fmtTime(l.timestamp), l.ward, l.room, l.bed, l.patientName, callLabel(l.callType), l.responseSeconds, l.statusText, l.note]; })
+        );
+        var csv = "\uFEFF" + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
+        var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "medicall-id-log.csv";
+        a.click();
+      });
+      document.getElementById("btn-clear-log").addEventListener("click", function () {
+        document.getElementById("btn-clear-log").classList.add("hidden");
+        document.getElementById("clear-confirm-group").classList.remove("hidden");
+      });
+      document.getElementById("btn-cancel-clear").addEventListener("click", function () {
+        document.getElementById("clear-confirm-group").classList.add("hidden");
+        document.getElementById("btn-clear-log").classList.remove("hidden");
+      });
+      document.getElementById("btn-confirm-clear").addEventListener("click", function () {
+        logs = [];
+        document.getElementById("clear-confirm-group").classList.add("hidden");
+        document.getElementById("btn-clear-log").classList.remove("hidden");
+        renderAll();
+      });
+
+      renderAll();
+      setInterval(renderAll, 1000);
+    })();
+  </script>
+</body>
+</html>

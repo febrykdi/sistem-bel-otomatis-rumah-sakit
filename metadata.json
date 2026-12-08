@@ -1,0 +1,6 @@
+{
+  "name": "MediCall ID",
+  "description": "MediCall ID — Sistem Nurse Call & Code Blue Rumah Sakit untuk pemantauan ruang perawat (Nurse Station) secara real-time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
