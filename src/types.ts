@@ -18,6 +18,41 @@ export type ScheduleCategory =
   | 'indonesia_raya'
   | 'umum';
 
+export type AudioSlotKey =
+  | 'indonesia_raya'
+  | 'chime_schedule'
+  | 'chime_perawat'
+  | 'chime_medis'
+  | 'chime_darurat'
+  | 'chime_code_blue'
+  | 'library';
+
+export type UploadedMediaKind = 'suara' | 'lagu' | 'bel';
+
+export interface StoredAudioRecord {
+  id: string;
+  slot: AudioSlotKey;
+  kind: UploadedMediaKind;
+  name: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: number;
+  blob: Blob;
+}
+
+export interface UploadedAudioMeta {
+  id: string;
+  slot: AudioSlotKey;
+  kind: UploadedMediaKind;
+  name: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: number;
+  objectUrl: string;
+}
+
 export interface DailyScheduleItem {
   id: string;
   time: string; // Format "HH:MM"
@@ -25,6 +60,7 @@ export interface DailyScheduleItem {
   category: ScheduleCategory;
   message: string;
   playAnthem?: boolean;
+  customAudioId?: string | null;
   enabled: boolean;
   lastTriggeredDate?: string | null; // Format "YYYY-MM-DD"
 }

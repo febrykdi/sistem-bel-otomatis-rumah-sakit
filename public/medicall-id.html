@@ -53,9 +53,14 @@
         <a href="#log-riwayat" class="hover:text-slate-900 whitespace-nowrap">Log Riwayat</a>
       </nav>
 
-      <button id="btn-header-code-blue" type="button" class="px-4 py-2 rounded-lg bg-red-600 text-white text-xs sm:text-sm font-bold hover:bg-red-700 transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer">
-        <span>CODE BLUE</span>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-header-settings" type="button" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer">
+          Pengaturan
+        </button>
+        <button id="btn-header-code-blue" type="button" class="px-4 py-2 rounded-lg bg-red-600 text-white text-xs sm:text-sm font-bold hover:bg-red-700 transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer">
+          <span>CODE BLUE</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -113,6 +118,10 @@
 
         <button id="btn-test-audio" type="button" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap cursor-pointer">
           Uji Suara &amp; Bel
+        </button>
+
+        <button id="btn-audio-settings" type="button" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap cursor-pointer">
+          Unggah Suara / Lagu
         </button>
 
         <button id="btn-stop-speech" type="button" class="hidden px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-900 hover:bg-amber-100 whitespace-nowrap cursor-pointer">
@@ -194,6 +203,9 @@
           <button id="btn-play-anthem" type="button" class="px-3 py-2 rounded-lg border border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100 text-xs font-semibold whitespace-nowrap cursor-pointer">
             Putar Indonesia Raya
           </button>
+          <button id="btn-schedule-settings" type="button" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 text-xs font-semibold whitespace-nowrap cursor-pointer">
+            Unggah Suara / Lagu
+          </button>
           <button id="btn-toggle-add-sch" type="button" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 text-xs font-semibold whitespace-nowrap cursor-pointer">
             Tambah Jadwal
           </button>
@@ -201,7 +213,7 @@
       </div>
 
       <form id="add-sch-form" class="hidden px-5 py-4 bg-slate-50 border-b border-slate-200 space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
           <div>
             <label for="sch-time" class="block text-xs font-semibold text-slate-700 mb-1">Jam (WIB)</label>
             <input id="sch-time" type="time" value="08:30" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono tabular-nums text-slate-900" />
@@ -219,9 +231,15 @@
             <label for="sch-title" class="block text-xs font-semibold text-slate-700 mb-1">Judul Pengumuman</label>
             <input id="sch-title" type="text" placeholder="Contoh: Pengingat Protokol Masker Ruang Rawat" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900" />
           </div>
+          <div>
+            <label for="sch-audio-src" class="block text-xs font-semibold text-slate-700 mb-1">Sumber Audio</label>
+            <select id="sch-audio-src" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900">
+              <option value="">Suara Penyiar (Teks)</option>
+            </select>
+          </div>
         </div>
         <div>
-          <label for="sch-msg" class="block text-xs font-semibold text-slate-700 mb-1">Teks Pengumuman Suara (Bahasa Indonesia)</label>
+          <label for="sch-msg" class="block text-xs font-semibold text-slate-700 mb-1">Teks Pengumuman Suara / Deskripsi (Bahasa Indonesia)</label>
           <textarea id="sch-msg" rows="2" placeholder="Tulis kalimat pengumuman yang akan dibacakan otomatis oleh sistem suara..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900"></textarea>
         </div>
         <p id="sch-error" class="hidden text-xs font-medium text-red-700"></p>
@@ -318,6 +336,131 @@
     </div>
   </div>
 
+  <!-- Modal Pengaturan & Unggah Audio/Konfigurasi -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="w-full max-w-3xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Pengaturan Sistem, Audio &amp; Lagu</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Unggah rekaman suara pengumuman, file lagu Indonesia Raya, nada bel, serta cadangkan konfigurasi.</p>
+        </div>
+        <button id="btn-close-settings" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+          Tutup
+        </button>
+      </div>
+
+      <div class="px-6 pt-3 border-b border-slate-200 flex items-center gap-2 bg-slate-50 overflow-x-auto">
+        <button type="button" data-settings-tab="media" class="px-3.5 py-2 text-xs font-semibold border-b-2 whitespace-nowrap cursor-pointer">
+          Lagu &amp; Rekaman Suara
+        </button>
+        <button type="button" data-settings-tab="chimes" class="px-3.5 py-2 text-xs font-semibold border-b-2 whitespace-nowrap cursor-pointer">
+          Nada Bel &amp; Alarm
+        </button>
+        <button type="button" data-settings-tab="config" class="px-3.5 py-2 text-xs font-semibold border-b-2 whitespace-nowrap cursor-pointer">
+          Impor / Ekspor Pengaturan
+        </button>
+      </div>
+
+      <div id="settings-feedback" class="hidden mx-6 mt-4 rounded-lg px-4 py-2.5 text-xs font-medium border"></div>
+
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        <!-- Tab Media -->
+        <div id="settings-tab-media" class="space-y-6">
+          <div class="rounded-xl border border-slate-200 p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Lagu Kebangsaan Indonesia Raya</h3>
+                <p id="anthem-slot-status" class="text-xs text-slate-600 mt-0.5">Menggunakan melodi instrumental bawaan sistem.</p>
+              </div>
+              <div id="anthem-slot-actions" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+            <input id="input-upload-anthem" type="file" accept="audio/*" class="hidden" />
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-4 space-y-4">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Pustaka Rekaman Suara &amp; Lagu Pengumuman</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Unggah rekaman suara penyiar rumah sakit atau lagu musik (.mp3, .wav, .ogg, .m4a), lalu pilih pada jadwal harian.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+              <div class="sm:col-span-3">
+                <label for="lib-kind" class="block text-xs font-semibold text-slate-700 mb-1">Jenis Audio</label>
+                <select id="lib-kind" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900">
+                  <option value="suara">Rekaman Suara</option>
+                  <option value="lagu">Lagu / Musik</option>
+                </select>
+              </div>
+              <div class="sm:col-span-5">
+                <label for="lib-title" class="block text-xs font-semibold text-slate-700 mb-1">Nama Rekaman / Lagu (Opsional)</label>
+                <input id="lib-title" type="text" placeholder="Contoh: Rekaman Jam Besuk Siang" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900" />
+              </div>
+              <div class="sm:col-span-4 flex items-end">
+                <button id="btn-upload-lib" type="button" class="w-full px-3 py-2 rounded-lg bg-sky-700 text-white text-xs font-semibold hover:bg-sky-800 whitespace-nowrap cursor-pointer">
+                  Pilih &amp; Unggah File Audio
+                </button>
+                <input id="input-upload-lib" type="file" accept="audio/*" class="hidden" />
+              </div>
+            </div>
+            <div id="library-audio-list" class="divide-y divide-slate-200 border border-slate-200 rounded-lg overflow-hidden"></div>
+          </div>
+        </div>
+
+        <!-- Tab Chimes -->
+        <div id="settings-tab-chimes" class="hidden space-y-4">
+          <p class="text-xs text-slate-600">Ganti nada bel panggilan atau sirene bawaan dengan file audio kustom (.mp3, .wav, .ogg, maksimal 25 MB per file).</p>
+          <div id="chime-slots-list" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden"></div>
+          <input id="input-upload-chime" type="file" accept="audio/*" class="hidden" />
+        </div>
+
+        <!-- Tab Config -->
+        <div id="settings-tab-config" class="hidden space-y-5">
+          <div class="rounded-xl border border-slate-200 p-4 space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Cadangkan &amp; Pulihkan Pengaturan (JSON)</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Ekspor atau unggah ulang file pengaturan JSON (volume, suara otomatis, dan daftar jadwal pengumuman harian).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button id="btn-export-config" type="button" class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap cursor-pointer">
+                Ekspor Pengaturan (.json)
+              </button>
+              <button id="btn-import-config" type="button" class="px-3.5 py-2 rounded-lg bg-sky-700 text-white text-xs font-semibold hover:bg-sky-800 whitespace-nowrap cursor-pointer">
+                Unggah File Pengaturan (.json)
+              </button>
+              <input id="input-import-config" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-4 space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Kembalikan Pengaturan Bawaan</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Mengembalikan daftar jadwal harian dan pengaturan suara ke kondisi awal sistem (file audio di pustaka tetap tersimpan).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-reset-defaults" type="button" class="px-3.5 py-2 rounded-lg border border-red-200 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100 whitespace-nowrap cursor-pointer">
+                Reset Pengaturan &amp; Jadwal Bawaan
+              </button>
+              <div id="reset-confirm-group" class="hidden flex items-center gap-2">
+                <button id="btn-confirm-reset" type="button" class="px-3.5 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700 whitespace-nowrap cursor-pointer">
+                  Ya, Kembalikan Bawaan
+                </button>
+                <button id="btn-cancel-reset" type="button" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer">
+                  Batal
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+        <span class="text-xs text-slate-500">Audio unggahan tersimpan secara lokal di browser perangkat ini.</span>
+        <button id="btn-footer-close-settings" type="button" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer">
+          Selesai
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       var now = Date.now();
@@ -360,6 +503,11 @@
         { id: "log-3", timestamp: now - 14 * 60000, ward: "ICU", room: "ICU-02", bed: "Bed 2", patientName: "Kartini Putri", callType: "darurat", responseSeconds: 26, statusText: "Ditangani (Sesuai SLA)", note: "Alarm saturasi ditindaklanjuti; suction jalan napas & penyesuaian FiO2." }
       ];
 
+      var uploadedAudio = [];
+      var activeSettingsTab = "media";
+      var pendingChimeSlot = null;
+      var previewingAudioId = null;
+
       var state = {
         wardFilter: "Semua",
         statusFilter: "Semua",
@@ -371,6 +519,159 @@
         codeBlue: null,
         codeBlueModalOpen: false
       };
+
+      try {
+        var savedCfg = localStorage.getItem("medicall_id_settings_v1");
+        if (savedCfg) {
+          var cfg = JSON.parse(savedCfg);
+          if (typeof cfg.voiceEnabled === "boolean") state.voiceEnabled = cfg.voiceEnabled;
+          if (typeof cfg.autoScheduleEnabled === "boolean") state.autoScheduleEnabled = cfg.autoScheduleEnabled;
+          if (typeof cfg.volume === "number" && cfg.volume >= 0 && cfg.volume <= 1) state.volume = cfg.volume;
+        }
+      } catch (e) {}
+
+      function saveAppSettings() {
+        try {
+          localStorage.setItem("medicall_id_settings_v1", JSON.stringify({
+            voiceEnabled: state.voiceEnabled,
+            autoScheduleEnabled: state.autoScheduleEnabled,
+            volume: state.volume
+          }));
+        } catch (e) {}
+      }
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatFileSize(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+      }
+
+      // IndexedDB Audio Storage
+      var DB_NAME = "medicall_id_audio_db";
+      var STORE_NAME = "audio_files";
+
+      function openAudioDb() {
+        return new Promise(function (resolve, reject) {
+          if (!("indexedDB" in window)) {
+            reject(new Error("Browser tidak mendukung IndexedDB."));
+            return;
+          }
+          var req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = function () {
+            var db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: "id" });
+            }
+          };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { reject(req.error || new Error("Gagal membuka database audio.")); };
+        });
+      }
+
+      function revokeAudioUrls() {
+        for (var i = 0; i < uploadedAudio.length; i++) {
+          if (uploadedAudio[i].objectUrl) {
+            try { URL.revokeObjectURL(uploadedAudio[i].objectUrl); } catch (e) {}
+          }
+        }
+      }
+
+      function refreshUploadedAudio() {
+        return openAudioDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction(STORE_NAME, "readonly");
+            var req = tx.objectStore(STORE_NAME).getAll();
+            req.onsuccess = function () {
+              revokeAudioUrls();
+              var rows = req.result || [];
+              rows.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+              uploadedAudio = rows.map(function (r) {
+                return {
+                  id: r.id,
+                  slot: r.slot,
+                  kind: r.kind,
+                  title: r.title,
+                  fileName: r.fileName,
+                  mimeType: r.mimeType,
+                  size: r.size,
+                  createdAt: r.createdAt,
+                  objectUrl: URL.createObjectURL(r.blob)
+                };
+              });
+              resolve(uploadedAudio);
+            };
+            req.onerror = function () { reject(req.error); };
+          });
+        }).catch(function () {
+          uploadedAudio = [];
+          return uploadedAudio;
+        });
+      }
+
+      function saveAudioFile(slot, kind, title, file) {
+        return openAudioDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction(STORE_NAME, "readwrite");
+            var store = tx.objectStore(STORE_NAME);
+            var getAllReq = store.getAll();
+            getAllReq.onsuccess = function () {
+              var all = getAllReq.result || [];
+              if (slot !== "library") {
+                for (var i = 0; i < all.length; i++) {
+                  if (all[i].slot === slot) store.delete(all[i].id);
+                }
+              }
+              var rec = {
+                id: "aud-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+                slot: slot,
+                kind: kind,
+                title: (title || "").trim() || file.name.replace(/\.[^.]+$/, ""),
+                fileName: file.name,
+                mimeType: file.type || "audio/mpeg",
+                size: file.size,
+                blob: file,
+                createdAt: Date.now()
+              };
+              store.put(rec);
+              tx.oncomplete = function () {
+                refreshUploadedAudio().then(function () { resolve(rec); });
+              };
+              tx.onerror = function () { reject(tx.error || new Error("Gagal menyimpan audio.")); };
+            };
+            getAllReq.onerror = function () { reject(getAllReq.error); };
+          });
+        });
+      }
+
+      function deleteAudioFile(id) {
+        return openAudioDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction(STORE_NAME, "readwrite");
+            tx.objectStore(STORE_NAME).delete(id);
+            tx.oncomplete = function () {
+              refreshUploadedAudio().then(resolve);
+            };
+            tx.onerror = function () { reject(tx.error); };
+          });
+        });
+      }
+
+      function findAudioBySlot(slot) {
+        return uploadedAudio.find(function (a) { return a.slot === slot; }) || null;
+      }
+
+      function findAudioById(id) {
+        return uploadedAudio.find(function (a) { return a.id === id; }) || null;
+      }
 
       var NOTE_FREQ = { A3: 220.0, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, "F#4": 369.99, G4: 392.0, A4: 440.0, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25 };
       var INDONESIA_RAYA = [
@@ -396,6 +697,9 @@
       var schTimer = null;
       var sirenInterval = null;
       var cbSpeechInterval = null;
+      var customAnthemEl = null;
+      var customSlotEl = null;
+      var previewAudioEl = null;
 
       function getCtx() {
         var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -454,7 +758,21 @@
         osc2.start(t); osc2.stop(t + dur + 0.03);
       }
 
+      function playCustomSlot(slot) {
+        var rec = findAudioBySlot(slot);
+        if (!rec || !rec.objectUrl) return false;
+        if (customSlotEl) {
+          try { customSlotEl.pause(); customSlotEl.currentTime = 0; } catch (e) {}
+        }
+        var el = new Audio(rec.objectUrl);
+        el.volume = state.volume;
+        customSlotEl = el;
+        el.play().catch(function () {});
+        return true;
+      }
+
       function playScheduleChime() {
+        if (playCustomSlot("chime_schedule")) return;
         playWarmBell(392.0, 0, 0.75, 0.24);
         playWarmBell(493.88, 0.26, 0.75, 0.24);
         playWarmBell(587.33, 0.52, 0.85, 0.25);
@@ -463,13 +781,16 @@
 
       function playChime(urgency) {
         if (urgency === "perawat") {
+          if (playCustomSlot("chime_perawat")) return;
           playWarmBell(523.25, 0, 0.65, 0.25);
           playWarmBell(659.25, 0.24, 0.85, 0.27);
         } else if (urgency === "medis") {
+          if (playCustomSlot("chime_medis")) return;
           playWarmBell(659.25, 0, 0.45, 0.26);
           playWarmBell(783.99, 0.2, 0.45, 0.26);
           playWarmBell(987.77, 0.4, 0.75, 0.28);
         } else if (urgency === "darurat") {
+          if (playCustomSlot("chime_darurat")) return;
           playWarmBell(880, 0, 0.35, 0.26);
           playWarmBell(698.46, 0.18, 0.35, 0.24);
           playWarmBell(880, 0.42, 0.35, 0.26);
@@ -480,6 +801,7 @@
       }
 
       function playCodeBlueBurst() {
+        if (playCustomSlot("chime_code_blue")) return;
         var ctx = getCtx();
         if (!ctx || state.volume <= 0.01) return;
         var t = ctx.currentTime;
@@ -505,7 +827,36 @@
         osc.stop(t + 1.28);
       }
 
+      function playCustomTrackAsAnthem(url) {
+        stopAnthem();
+        var el = new Audio(url);
+        el.volume = state.volume;
+        customAnthemEl = el;
+        state.isPlayingAnthem = true;
+        syncAudioUI();
+        el.onended = function () {
+          if (customAnthemEl === el) customAnthemEl = null;
+          state.isPlayingAnthem = false;
+          syncAudioUI();
+        };
+        el.onerror = function () {
+          if (customAnthemEl === el) customAnthemEl = null;
+          state.isPlayingAnthem = false;
+          syncAudioUI();
+        };
+        el.play().catch(function () {
+          if (customAnthemEl === el) customAnthemEl = null;
+          state.isPlayingAnthem = false;
+          syncAudioUI();
+        });
+      }
+
       function playIndonesiaRaya() {
+        var customAnthem = findAudioBySlot("indonesia_raya");
+        if (customAnthem && customAnthem.objectUrl) {
+          playCustomTrackAsAnthem(customAnthem.objectUrl);
+          return;
+        }
         stopAnthem();
         var ctx = getCtx();
         if (!ctx) return;
@@ -566,12 +917,58 @@
       function stopAnthem() {
         if (schTimer) { clearTimeout(schTimer); schTimer = null; }
         if (anthemTimer) { clearTimeout(anthemTimer); anthemTimer = null; }
+        if (customAnthemEl) {
+          try { customAnthemEl.pause(); customAnthemEl.currentTime = 0; } catch (e) {}
+          customAnthemEl = null;
+        }
         for (var i = 0; i < anthemNodes.length; i++) {
           try { anthemNodes[i].stop(); anthemNodes[i].disconnect(); } catch (e) {}
         }
         anthemNodes = [];
         state.isPlayingAnthem = false;
         syncAudioUI();
+      }
+
+      function stopPreviewAudio() {
+        if (previewAudioEl) {
+          try { previewAudioEl.pause(); previewAudioEl.currentTime = 0; } catch (e) {}
+          previewAudioEl = null;
+        }
+        previewingAudioId = null;
+      }
+
+      function togglePreviewAudio(rec) {
+        if (!rec || !rec.objectUrl) return;
+        if (previewingAudioId === rec.id) {
+          stopPreviewAudio();
+          renderSettingsModal();
+          return;
+        }
+        stopPreviewAudio();
+        var el = new Audio(rec.objectUrl);
+        el.volume = state.volume;
+        previewAudioEl = el;
+        previewingAudioId = rec.id;
+        el.onended = function () {
+          if (previewAudioEl === el) {
+            previewAudioEl = null;
+            previewingAudioId = null;
+            renderSettingsModal();
+          }
+        };
+        el.onerror = function () {
+          if (previewAudioEl === el) {
+            previewAudioEl = null;
+            previewingAudioId = null;
+            renderSettingsModal();
+          }
+        };
+        el.play().catch(function () {
+          previewAudioEl = null;
+          previewingAudioId = null;
+          renderSettingsModal();
+        });
+        renderSettingsModal();
       }
 
       function syncAudioUI() {
@@ -644,6 +1041,11 @@
         stopAnthem();
         playScheduleChime();
         schTimer = setTimeout(function () {
+          var customTrack = item.customAudioId ? findAudioById(item.customAudioId) : null;
+          if (customTrack && customTrack.objectUrl) {
+            playCustomTrackAsAnthem(customTrack.objectUrl);
+            return;
+          }
           if (item.playAnthem) {
             enqueueSpeech(item.message, "normal", function () {
               playIndonesiaRaya();
@@ -908,14 +1310,27 @@
         }).join("");
       }
 
+      function renderScheduleAudioOptions() {
+        var libItems = uploadedAudio.filter(function (a) { return a.slot === "library"; });
+        var addSel = document.getElementById("sch-audio-src");
+        if (!addSel) return;
+        var prev = addSel.value;
+        addSel.innerHTML = '<option value="">Suara Penyiar (Teks)</option>' + libItems.map(function (a) {
+          return '<option value="' + esc(a.id) + '">' + (a.kind === "lagu" ? "Lagu: " : "Suara: ") + esc(a.title) + '</option>';
+        }).join("");
+        if (prev && libItems.some(function (a) { return a.id === prev; })) addSel.value = prev;
+      }
+
       function renderSchedules(cur) {
+        renderScheduleAudioOptions();
+        var libItems = uploadedAudio.filter(function (a) { return a.slot === "library"; });
         var sorted = schedules.slice().sort(function (a, b) { return a.time.localeCompare(b.time); });
         var curHHMM = fmtHHMM(cur);
         var activeOnes = sorted.filter(function (s) { return s.enabled; });
         var next = activeOnes.find(function (s) { return s.time > curHHMM; }) || activeOnes[0];
         var nextLabel = document.getElementById("next-schedule-label");
         if (next && state.autoScheduleEnabled) {
-          nextLabel.innerHTML = '· Berikutnya: <span class="font-mono tabular-nums font-semibold text-slate-900">' + next.time + ' WIB</span> (' + next.title + ')';
+          nextLabel.innerHTML = '· Berikutnya: <span class="font-mono tabular-nums font-semibold text-slate-900">' + esc(next.time) + ' WIB</span> (' + esc(next.title) + ')';
         } else {
           nextLabel.textContent = "";
         }
@@ -927,26 +1342,32 @@
         }
         list.innerHTML = sorted.map(function (item) {
           var catCls = item.category === "indonesia_raya" ? "text-red-700 font-semibold" : item.category === "besuk" ? "text-sky-700 font-semibold" : "text-slate-600 font-medium";
+          var assignedTrack = item.customAudioId ? findAudioById(item.customAudioId) : null;
+          var audioOpts = '<option value="">Suara Penyiar (Teks)</option>' + libItems.map(function (a) {
+            return '<option value="' + esc(a.id) + '"' + (item.customAudioId === a.id ? " selected" : "") + '>' + (a.kind === "lagu" ? "Lagu: " : "Suara: ") + esc(a.title) + '</option>';
+          }).join("");
+
           return (
             '<div class="px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 ' + (item.enabled ? "bg-white" : "bg-slate-50/75 opacity-75") + '">' +
               '<div class="flex items-start gap-4 min-w-0">' +
-                '<div class="font-mono tabular-nums text-sm font-bold text-slate-900 pt-0.5 shrink-0 w-14">' + item.time + '</div>' +
-                '<div class="min-w-0 space-y-0.5">' +
+                '<div class="font-mono tabular-nums text-sm font-bold text-slate-900 pt-0.5 shrink-0 w-14">' + esc(item.time) + '</div>' +
+                '<div class="min-w-0 space-y-1">' +
                   '<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">' +
-                    '<span class="font-semibold text-slate-900">' + item.title + '</span>' +
+                    '<span class="font-semibold text-slate-900">' + esc(item.title) + '</span>' +
                     '<span class="text-slate-300">·</span>' +
-                    '<span class="' + catCls + '">' + catLabel(item.category) + '</span>' +
-                    (item.playAnthem ? '<span class="text-slate-300">·</span><span class="text-slate-600">Audio Instrumental + Pengumuman</span>' : '') +
+                    '<span class="' + catCls + '">' + esc(catLabel(item.category)) + '</span>' +
+                    (assignedTrack ? '<span class="text-slate-300">·</span><span class="text-sky-700 font-medium">Audio: ' + esc(assignedTrack.title) + '</span>' : (item.playAnthem ? '<span class="text-slate-300">·</span><span class="text-slate-600">Audio Lagu + Pengumuman</span>' : '')) +
                   '</div>' +
-                  '<p class="text-xs text-slate-600 leading-relaxed">' + item.message + '</p>' +
+                  '<p class="text-xs text-slate-600 leading-relaxed">' + esc(item.message) + '</p>' +
                 '</div>' +
               '</div>' +
-              '<div class="flex items-center gap-2 shrink-0 self-end md:self-center">' +
-                '<button type="button" data-sch-toggle="' + item.id + '" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap cursor-pointer ' +
+              '<div class="flex flex-wrap items-center gap-2 shrink-0 self-end md:self-center">' +
+                '<select data-sch-audio="' + esc(item.id) + '" aria-label="Sumber audio jadwal" class="max-w-[180px] rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 cursor-pointer">' + audioOpts + '</select>' +
+                '<button type="button" data-sch-toggle="' + esc(item.id) + '" class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap cursor-pointer ' +
                   (item.enabled ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-100") + '">' +
                   (item.enabled ? "Aktif" : "Nonaktif") + '</button>' +
-                '<button type="button" data-sch-play="' + item.id + '" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap cursor-pointer">Putar Sekarang</button>' +
-                '<button type="button" data-sch-del="' + item.id + '" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:text-red-700 hover:bg-red-50 cursor-pointer">Hapus</button>' +
+                '<button type="button" data-sch-play="' + esc(item.id) + '" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 whitespace-nowrap cursor-pointer">Putar Sekarang</button>' +
+                '<button type="button" data-sch-del="' + esc(item.id) + '" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:text-red-700 hover:bg-red-50 cursor-pointer">Hapus</button>' +
               '</div>' +
             '</div>'
           );
@@ -1051,7 +1472,322 @@
         startCodeBlueAudio(); renderCodeBlueModal(); renderAll();
       }
 
+      // Settings Modal Rendering & Handlers
+      var CHIME_SLOTS = [
+        { slot: "chime_perawat", label: "Nada Bel Panggilan Perawat", desc: "Diputar saat pasien menekan bel panggilan perawat standar." },
+        { slot: "chime_medis", label: "Nada Bel Bantuan Medis", desc: "Diputar saat perawat atau pasien meminta bantuan klinis segera." },
+        { slot: "chime_darurat", label: "Nada Bel Darurat Kamar", desc: "Diputar untuk kondisi darurat kamar non-henti jantung." },
+        { slot: "chime_code_blue", label: "Sirene Darurat Code Blue", desc: "Diputar berulang saat aktivasi tim resusitasi Code Blue." },
+        { slot: "chime_schedule", label: "Nada Pembuka Jadwal Harian", desc: "Diputar sebelum pengumuman otomatis harian dimulai." }
+      ];
+
+      function showSettingsFeedback(msg, isError) {
+        var box = document.getElementById("settings-feedback");
+        box.textContent = msg;
+        box.className = "mx-6 mt-4 rounded-lg px-4 py-2.5 text-xs font-medium border " +
+          (isError ? "bg-red-50 border-red-200 text-red-800" : "bg-emerald-50 border-emerald-200 text-emerald-800");
+        box.classList.remove("hidden");
+      }
+
+      function clearSettingsFeedback() {
+        var box = document.getElementById("settings-feedback");
+        box.classList.add("hidden");
+      }
+
+      function validateAudioFile(file) {
+        if (!file) return "File tidak ditemukan.";
+        var okType = file.type.indexOf("audio/") === 0 || /\.(mp3|wav|ogg|m4a|aac|webm)$/i.test(file.name);
+        if (!okType) return "Format file harus berupa audio (.mp3, .wav, .ogg, .m4a, .aac).";
+        if (file.size > 25 * 1024 * 1024) return "Ukuran file maksimal 25 MB per file audio.";
+        return null;
+      }
+
+      function openSettingsModal(tab) {
+        activeSettingsTab = tab || "media";
+        clearSettingsFeedback();
+        document.getElementById("reset-confirm-group").classList.add("hidden");
+        document.getElementById("btn-reset-defaults").classList.remove("hidden");
+        document.getElementById("settings-modal").classList.remove("hidden");
+        renderSettingsModal();
+      }
+
+      function closeSettingsModal() {
+        stopPreviewAudio();
+        document.getElementById("settings-modal").classList.add("hidden");
+      }
+
+      function renderSettingsModal() {
+        var tabBtns = document.querySelectorAll("button[data-settings-tab]");
+        for (var i = 0; i < tabBtns.length; i++) {
+          var t = tabBtns[i].getAttribute("data-settings-tab");
+          var active = t === activeSettingsTab;
+          tabBtns[i].className = "px-3.5 py-2 text-xs font-semibold border-b-2 whitespace-nowrap cursor-pointer " +
+            (active ? "border-sky-700 text-sky-900 bg-white rounded-t-lg" : "border-transparent text-slate-600 hover:text-slate-900");
+        }
+        document.getElementById("settings-tab-media").classList.toggle("hidden", activeSettingsTab !== "media");
+        document.getElementById("settings-tab-chimes").classList.toggle("hidden", activeSettingsTab !== "chimes");
+        document.getElementById("settings-tab-config").classList.toggle("hidden", activeSettingsTab !== "config");
+
+        // Anthem slot
+        var anthemRec = findAudioBySlot("indonesia_raya");
+        var anthemStatus = document.getElementById("anthem-slot-status");
+        var anthemActions = document.getElementById("anthem-slot-actions");
+        if (anthemRec) {
+          anthemStatus.innerHTML = 'File terpasang: <span class="font-semibold text-slate-800">' + esc(anthemRec.fileName) + '</span> <span class="font-mono tabular-nums text-slate-500">(' + formatFileSize(anthemRec.size) + ')</span>';
+          anthemActions.innerHTML =
+            '<button type="button" data-aud-preview="' + esc(anthemRec.id) + '" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer">' +
+              (previewingAudioId === anthemRec.id ? "Hentikan" : "Uji Putar") + '</button>' +
+            '<button type="button" id="btn-trigger-upload-anthem" class="px-3 py-1.5 rounded-lg border border-sky-300 bg-sky-50 text-xs font-semibold text-sky-900 hover:bg-sky-100 cursor-pointer">Ganti Lagu</button>' +
+            '<button type="button" data-aud-delete="' + esc(anthemRec.id) + '" class="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer">Kembalikan Bawaan</button>';
+        } else {
+          anthemStatus.textContent = "Menggunakan melodi instrumental bawaan sistem (tangga nada 1=G).";
+          anthemActions.innerHTML =
+            '<button type="button" id="btn-trigger-upload-anthem" class="px-3.5 py-2 rounded-lg bg-sky-700 text-white text-xs font-semibold hover:bg-sky-800 cursor-pointer">Unggah File Indonesia Raya (.mp3/.wav)</button>';
+        }
+
+        // Library list
+        var libItems = uploadedAudio.filter(function (a) { return a.slot === "library"; });
+        var libEl = document.getElementById("library-audio-list");
+        if (libItems.length === 0) {
+          libEl.innerHTML = '<div class="px-4 py-6 text-center text-xs text-slate-500 bg-white">Belum ada rekaman suara atau lagu yang diunggah.</div>';
+        } else {
+          libEl.innerHTML = libItems.map(function (a) {
+            return '<div class="px-4 py-3 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-2 text-xs">' +
+                  '<span class="font-semibold text-slate-900 truncate">' + esc(a.title) + '</span>' +
+                  '<span class="text-slate-300">·</span>' +
+                  '<span class="text-slate-600">' + (a.kind === "lagu" ? "Lagu / Musik" : "Rekaman Suara") + '</span>' +
+                '</div>' +
+                '<div class="text-xs text-slate-500 mt-0.5 truncate">' + esc(a.fileName) + ' · <span class="font-mono tabular-nums">' + formatFileSize(a.size) + '</span></div>' +
+              '</div>' +
+              '<div class="flex items-center gap-2 shrink-0">' +
+                '<button type="button" data-aud-preview="' + esc(a.id) + '" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer">' +
+                  (previewingAudioId === a.id ? "Hentikan" : "Uji Putar") + '</button>' +
+                '<button type="button" data-aud-delete="' + esc(a.id) + '" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:text-red-700 hover:bg-red-50 cursor-pointer">Hapus</button>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+        }
+
+        // Chimes list
+        var chimesEl = document.getElementById("chime-slots-list");
+        chimesEl.innerHTML = CHIME_SLOTS.map(function (c) {
+          var rec = findAudioBySlot(c.slot);
+          return '<div class="p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+            '<div>' +
+              '<div class="text-xs font-bold text-slate-900">' + esc(c.label) + '</div>' +
+              '<div class="text-xs text-slate-600 mt-0.5">' + esc(c.desc) + '</div>' +
+              (rec ? '<div class="text-xs text-sky-800 font-medium mt-1">Kustom: ' + esc(rec.fileName) + ' <span class="font-mono tabular-nums text-slate-500">(' + formatFileSize(rec.size) + ')</span></div>' : '<div class="text-xs text-slate-500 mt-1">Status: Nada bawaan sistem</div>') +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+              (rec ? '<button type="button" data-aud-preview="' + esc(rec.id) + '" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer">' + (previewingAudioId === rec.id ? "Hentikan" : "Uji Nada") + '</button>' : '') +
+              '<button type="button" data-chime-upload="' + esc(c.slot) + '" class="px-3 py-1.5 rounded-lg border border-sky-300 bg-sky-50 text-xs font-semibold text-sky-900 hover:bg-sky-100 cursor-pointer">' + (rec ? "Ganti File" : "Unggah Audio") + '</button>' +
+              (rec ? '<button type="button" data-aud-delete="' + esc(rec.id) + '" class="px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer">Bawaan</button>' : '') +
+            '</div>' +
+          '</div>';
+        }).join("");
+      }
+
       // Event Listeners
+      document.getElementById("btn-header-settings").addEventListener("click", function () { openSettingsModal("media"); });
+      document.getElementById("btn-audio-settings").addEventListener("click", function () { openSettingsModal("media"); });
+      document.getElementById("btn-schedule-settings").addEventListener("click", function () { openSettingsModal("media"); });
+      document.getElementById("btn-close-settings").addEventListener("click", closeSettingsModal);
+      document.getElementById("btn-footer-close-settings").addEventListener("click", closeSettingsModal);
+
+      document.getElementById("settings-modal").addEventListener("click", function (e) {
+        if (e.target === document.getElementById("settings-modal")) { closeSettingsModal(); return; }
+        var tabBtn = e.target.closest("button[data-settings-tab]");
+        if (tabBtn) {
+          activeSettingsTab = tabBtn.getAttribute("data-settings-tab");
+          clearSettingsFeedback();
+          renderSettingsModal();
+          return;
+        }
+        if (e.target.closest("#btn-trigger-upload-anthem")) {
+          document.getElementById("input-upload-anthem").click();
+          return;
+        }
+        var prevBtn = e.target.closest("button[data-aud-preview]");
+        if (prevBtn) {
+          var rec = findAudioById(prevBtn.getAttribute("data-aud-preview"));
+          if (rec) togglePreviewAudio(rec);
+          return;
+        }
+        var delBtn = e.target.closest("button[data-aud-delete]");
+        if (delBtn) {
+          var delId = delBtn.getAttribute("data-aud-delete");
+          if (previewingAudioId === delId) stopPreviewAudio();
+          deleteAudioFile(delId).then(function () {
+            for (var i = 0; i < schedules.length; i++) {
+              if (schedules[i].customAudioId === delId) schedules[i].customAudioId = undefined;
+            }
+            saveSchedules();
+            renderSettingsModal();
+            renderSchedules(Date.now());
+            showSettingsFeedback("File audio berhasil dihapus dan dikembalikan ke bawaan sistem.", false);
+          });
+          return;
+        }
+        var chimeUp = e.target.closest("button[data-chime-upload]");
+        if (chimeUp) {
+          pendingChimeSlot = chimeUp.getAttribute("data-chime-upload");
+          document.getElementById("input-upload-chime").click();
+        }
+      });
+
+      document.getElementById("input-upload-anthem").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        var err = validateAudioFile(file);
+        if (err) { showSettingsFeedback(err, true); return; }
+        saveAudioFile("indonesia_raya", "lagu", "Lagu Indonesia Raya", file).then(function () {
+          renderSettingsModal();
+          showSettingsFeedback('Lagu Indonesia Raya "' + file.name + '" berhasil diunggah.', false);
+        }).catch(function (ex) {
+          showSettingsFeedback(ex.message || "Gagal menyimpan file audio.", true);
+        });
+      });
+
+      document.getElementById("btn-upload-lib").addEventListener("click", function () {
+        document.getElementById("input-upload-lib").click();
+      });
+
+      document.getElementById("input-upload-lib").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        var err = validateAudioFile(file);
+        if (err) { showSettingsFeedback(err, true); return; }
+        var kind = document.getElementById("lib-kind").value;
+        var titleInput = document.getElementById("lib-title");
+        saveAudioFile("library", kind, titleInput.value, file).then(function () {
+          titleInput.value = "";
+          renderSettingsModal();
+          renderSchedules(Date.now());
+          showSettingsFeedback('Audio "' + file.name + '" berhasil ditambahkan ke pustaka dan siap dipilih di jadwal harian.', false);
+        }).catch(function (ex) {
+          showSettingsFeedback(ex.message || "Gagal menyimpan file audio.", true);
+        });
+      });
+
+      document.getElementById("input-upload-chime").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file || !pendingChimeSlot) return;
+        var err = validateAudioFile(file);
+        if (err) { showSettingsFeedback(err, true); pendingChimeSlot = null; return; }
+        var slot = pendingChimeSlot;
+        pendingChimeSlot = null;
+        saveAudioFile(slot, "nada", file.name, file).then(function () {
+          renderSettingsModal();
+          showSettingsFeedback('Nada kustom "' + file.name + '" berhasil dipasang.', false);
+        }).catch(function (ex) {
+          showSettingsFeedback(ex.message || "Gagal menyimpan nada bel.", true);
+        });
+      });
+
+      document.getElementById("btn-export-config").addEventListener("click", function () {
+        var payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          settings: {
+            voiceEnabled: state.voiceEnabled,
+            volume: state.volume,
+            autoScheduleEnabled: state.autoScheduleEnabled
+          },
+          dailySchedules: schedules
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "medicall-id-pengaturan.json";
+        a.click();
+        showSettingsFeedback("File pengaturan JSON berhasil diekspor.", false);
+      });
+
+      document.getElementById("btn-import-config").addEventListener("click", function () {
+        document.getElementById("input-import-config").click();
+      });
+
+      document.getElementById("input-import-config").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result || "{}"));
+            if (parsed.settings) {
+              if (typeof parsed.settings.voiceEnabled === "boolean") state.voiceEnabled = parsed.settings.voiceEnabled;
+              if (typeof parsed.settings.autoScheduleEnabled === "boolean") state.autoScheduleEnabled = parsed.settings.autoScheduleEnabled;
+              if (typeof parsed.settings.volume === "number" && parsed.settings.volume >= 0 && parsed.settings.volume <= 1) {
+                state.volume = parsed.settings.volume;
+              }
+              saveAppSettings();
+              syncSettingsControls();
+            }
+            if (Array.isArray(parsed.dailySchedules) && parsed.dailySchedules.length > 0) {
+              schedules = parsed.dailySchedules.map(function (s, idx) {
+                return {
+                  id: String(s.id || ("sch-imp-" + Date.now() + "-" + idx)),
+                  time: String(s.time || "08:00"),
+                  title: String(s.title || "Pengumuman Terjadwal"),
+                  category: s.category || "umum",
+                  message: String(s.message || ""),
+                  playAnthem: Boolean(s.playAnthem),
+                  customAudioId: s.customAudioId || undefined,
+                  enabled: s.enabled !== false,
+                  lastTriggeredDate: null
+                };
+              });
+              saveSchedules();
+            }
+            renderAll();
+            showSettingsFeedback('Pengaturan dari "' + file.name + '" berhasil diterapkan.', false);
+          } catch (ex) {
+            showSettingsFeedback("File JSON pengaturan tidak valid atau rusak.", true);
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("btn-reset-defaults").addEventListener("click", function () {
+        document.getElementById("btn-reset-defaults").classList.add("hidden");
+        document.getElementById("reset-confirm-group").classList.remove("hidden");
+      });
+      document.getElementById("btn-cancel-reset").addEventListener("click", function () {
+        document.getElementById("reset-confirm-group").classList.add("hidden");
+        document.getElementById("btn-reset-defaults").classList.remove("hidden");
+      });
+      document.getElementById("btn-confirm-reset").addEventListener("click", function () {
+        state.voiceEnabled = true;
+        state.autoScheduleEnabled = true;
+        state.volume = 0.8;
+        schedules = JSON.parse(JSON.stringify(defaultSchedules));
+        saveAppSettings();
+        saveSchedules();
+        syncSettingsControls();
+        document.getElementById("reset-confirm-group").classList.add("hidden");
+        document.getElementById("btn-reset-defaults").classList.remove("hidden");
+        renderAll();
+        showSettingsFeedback("Pengaturan dan jadwal pengumuman dikembalikan ke setelan awal.", false);
+      });
+
+      function syncSettingsControls() {
+        document.getElementById("btn-toggle-voice").textContent = "Suara Otomatis: " + (state.voiceEnabled ? "Aktif" : "Nonaktif");
+        var pct = Math.round(state.volume * 100);
+        document.getElementById("volume-slider").value = String(pct);
+        document.getElementById("volume-label").textContent = pct + "%";
+        var autoBtn = document.getElementById("btn-toggle-auto-sch");
+        autoBtn.textContent = "Jadwal Otomatis: " + (state.autoScheduleEnabled ? "Aktif" : "Nonaktif");
+        autoBtn.className = state.autoScheduleEnabled
+          ? "px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold whitespace-nowrap cursor-pointer"
+          : "px-3 py-2 rounded-lg border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold whitespace-nowrap cursor-pointer";
+      }
+
       document.getElementById("ward-filters").addEventListener("click", function (e) {
         var btn = e.target.closest("button[data-ward]");
         if (btn) { state.wardFilter = btn.getAttribute("data-ward"); renderAll(); }
@@ -1072,6 +1808,18 @@
         else if (action === "cb") triggerCodeBlue(id);
       });
 
+      document.getElementById("schedule-list").addEventListener("change", function (e) {
+        var sel = e.target.closest("select[data-sch-audio]");
+        if (!sel) return;
+        var id = sel.getAttribute("data-sch-audio");
+        var s = schedules.find(function (x) { return x.id === id; });
+        if (s) {
+          s.customAudioId = sel.value || undefined;
+          saveSchedules();
+          renderSchedules(Date.now());
+        }
+      });
+
       document.getElementById("schedule-list").addEventListener("click", function (e) {
         var tBtn = e.target.closest("button[data-sch-toggle]");
         if (tBtn) {
@@ -1086,7 +1834,8 @@
           var item = schedules.find(function (x) { return x.id === pid; });
           if (item) {
             triggerScheduledBroadcast(item);
-            logs.unshift({ id: "log-sch-m-" + Date.now(), timestamp: Date.now(), ward: "Semua Area", room: "Sentral PA", bed: "—", patientName: item.title, callType: item.playAnthem ? "lagu_nasional" : "pengumuman", responseSeconds: 0, statusText: "Siaran Manual (" + item.time + " WIB)", note: item.message });
+            var trk = item.customAudioId ? findAudioById(item.customAudioId) : null;
+            logs.unshift({ id: "log-sch-m-" + Date.now(), timestamp: Date.now(), ward: "Semua Area", room: "Sentral PA", bed: "—", patientName: item.title, callType: item.playAnthem ? "lagu_nasional" : "pengumuman", responseSeconds: 0, statusText: "Siaran Manual (" + item.time + " WIB)", note: trk ? (item.message + " [Audio: " + trk.title + "]") : item.message });
             renderLogs();
           }
           return;
@@ -1099,12 +1848,10 @@
         }
       });
 
-      document.getElementById("btn-toggle-auto-sch").addEventListener("click", function (e) {
+      document.getElementById("btn-toggle-auto-sch").addEventListener("click", function () {
         state.autoScheduleEnabled = !state.autoScheduleEnabled;
-        e.target.textContent = "Jadwal Otomatis: " + (state.autoScheduleEnabled ? "Aktif" : "Nonaktif");
-        e.target.className = state.autoScheduleEnabled
-          ? "px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold whitespace-nowrap cursor-pointer"
-          : "px-3 py-2 rounded-lg border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold whitespace-nowrap cursor-pointer";
+        saveAppSettings();
+        syncSettingsControls();
         renderSchedules(Date.now());
       });
 
@@ -1112,7 +1859,7 @@
         if (state.isPlayingAnthem) stopAnthem();
         else {
           playIndonesiaRaya();
-          logs.unshift({ id: "log-anthem-" + Date.now(), timestamp: Date.now(), ward: "Semua Area", room: "Sentral PA", bed: "—", patientName: "Pemutaran Lagu Kebangsaan Indonesia Raya", callType: "lagu_nasional", responseSeconds: 0, statusText: "Diputar Manual", note: "Instrumental Lagu Kebangsaan Indonesia Raya (W.R. Supratman) diputar ke seluruh area." });
+          logs.unshift({ id: "log-anthem-" + Date.now(), timestamp: Date.now(), ward: "Semua Area", room: "Sentral PA", bed: "—", patientName: "Pemutaran Lagu Kebangsaan Indonesia Raya", callType: "lagu_nasional", responseSeconds: 0, statusText: "Diputar Manual", note: "Lagu Kebangsaan Indonesia Raya diputar ke seluruh area rumah sakit." });
           renderLogs();
         }
       });
@@ -1130,33 +1877,40 @@
         var c = document.getElementById("sch-cat").value;
         var title = document.getElementById("sch-title").value.trim();
         var msg = document.getElementById("sch-msg").value.trim();
+        var audioId = document.getElementById("sch-audio-src").value || undefined;
         var err = document.getElementById("sch-error");
-        if (!t || !title || !msg) { err.textContent = "Lengkapi jam, judul, dan teks pengumuman terlebih dahulu."; err.classList.remove("hidden"); return; }
+        if (!t || !title || (!msg && !audioId)) { err.textContent = "Lengkapi jam, judul, dan teks pengumuman atau pilih file audio."; err.classList.remove("hidden"); return; }
         err.classList.add("hidden");
-        schedules.push({ id: "sch-" + Date.now(), time: t, title: title, category: c, message: msg, playAnthem: c === "indonesia_raya", enabled: true, lastTriggeredDate: null });
+        schedules.push({ id: "sch-" + Date.now(), time: t, title: title, category: c, message: msg || title, playAnthem: c === "indonesia_raya", customAudioId: audioId, enabled: true, lastTriggeredDate: null });
         saveSchedules();
         document.getElementById("sch-title").value = "";
         document.getElementById("sch-msg").value = "";
+        document.getElementById("sch-audio-src").value = "";
         document.getElementById("add-sch-form").classList.add("hidden");
         renderSchedules(Date.now());
       });
 
       document.getElementById("btn-header-code-blue").addEventListener("click", function () { triggerCodeBlue(); });
       document.getElementById("btn-reopen-code-blue").addEventListener("click", function () { state.codeBlueModalOpen = true; renderCodeBlueModal(); renderAll(); });
-      document.getElementById("btn-toggle-voice").addEventListener("click", function (e) {
+      document.getElementById("btn-toggle-voice").addEventListener("click", function () {
         state.voiceEnabled = !state.voiceEnabled;
         if (!state.voiceEnabled) stopSpeech();
-        e.target.textContent = "Suara Otomatis: " + (state.voiceEnabled ? "Aktif" : "Nonaktif");
+        saveAppSettings();
+        syncSettingsControls();
       });
       document.getElementById("volume-slider").addEventListener("input", function (e) {
         state.volume = Number(e.target.value) / 100;
         document.getElementById("volume-label").textContent = e.target.value + "%";
+        if (customAnthemEl) customAnthemEl.volume = state.volume;
+        if (customSlotEl) customSlotEl.volume = state.volume;
+        if (previewAudioEl) previewAudioEl.volume = state.volume;
+        saveAppSettings();
       });
       document.getElementById("btn-test-audio").addEventListener("click", function () {
         playChime("perawat");
         setTimeout(function () { enqueueSpeech("Uji sistem suara MediCall ID. Bel panggilan perawat dan pengumuman suara bahasa Indonesia berfungsi normal.", "normal"); }, 650);
       });
-      document.getElementById("btn-stop-speech").addEventListener("click", function () { stopSpeech(); stopAnthem(); });
+      document.getElementById("btn-stop-speech").addEventListener("click", function () { stopSpeech(); stopAnthem(); stopPreviewAudio(); });
 
       document.getElementById("modal-cb-select").addEventListener("change", function (e) { changeCodeBlueLocation(e.target.value); });
       document.getElementById("modal-cb-checklist").addEventListener("click", function (e) {
@@ -1224,6 +1978,10 @@
         renderAll();
       });
 
+      syncSettingsControls();
+      refreshUploadedAudio().then(function () {
+        renderAll();
+      });
       renderAll();
       setInterval(renderAll, 1000);
     })();

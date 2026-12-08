@@ -7,12 +7,17 @@ import {
   Music,
   Radio,
   Search,
+  Settings,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { ActivityLogTable } from './components/ActivityLogTable';
 import { CodeBlueModal } from './components/CodeBlueModal';
 import { DailySchedulePanel } from './components/DailySchedulePanel';
+import {
+  ExportedSettingsPayload,
+  SettingsModal,
+} from './components/SettingsModal';
 import { UnitCard } from './components/UnitCard';
 import {
   INITIAL_DAILY_SCHEDULES,
@@ -22,13 +27,21 @@ import {
 } from './data/initialUnits';
 import {
   ActivityLogItem,
+  AudioSlotKey,
   BedUnit,
   CallStatus,
   CodeBlueSession,
   DailyScheduleItem,
+  UploadedAudioMeta,
+  UploadedMediaKind,
   WardName,
 } from './types';
 import { audioEngine, NaturalVoiceName } from './utils/audioEngine';
+import {
+  deleteAudioRecord,
+  listStoredAudio,
+  saveAudioRecord,
+} from './utils/audioStorage';
 import {
   formatDateYYYYMMDD,
   formatDurationMMSS,
@@ -118,6 +131,8 @@ export default function App() {
   const [volume, setVolume] = useState(0.8);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [ttsNotice, setTtsNotice] = useState<string | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [uploadedAudio, setUploadedAudio] = useState<UploadedAudioMeta[]>([]);
 
   // Sesi Code Blue
   const [codeBlueSession, setCodeBlueSession] =
@@ -125,6 +140,7 @@ export default function App() {
   const [codeBlueModalOpen, setCodeBlueModalOpen] = useState(false);
 
   const sirenMutedRef = useRef(false);
+  const uploadedAudioRef = useRef<UploadedAudioMeta[]>([]);
 
   // Ticker 1 detik untuk timer real-time
   useEffect(() => {
@@ -133,6 +149,34 @@ export default function App() {
     }, 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  // Muat berkas suara & lagu unggahan dari IndexedDB
+  useEffect(() => {
+    let active = true;
+    listStoredAudio()
+      .then((items) => {
+        if (!active) {
+          items.forEach((i) => URL.revokeObjectURL(i.objectUrl));
+          return;
+        }
+        uploadedAudioRef.current = items;
+        setUploadedAudio(items);
+        audioEngine.setUploadedAudioLibrary(items);
+      })
+      .catch(() => {
+        // IndexedDB tidak tersedia
+      });
+
+    return () => {
+      active = false;
+      uploadedAudioRef.current.forEach((i) => URL.revokeObjectURL(i.objectUrl));
+    };
+  }, []);
+
+  useEffect(() => {
+    uploadedAudioRef.current = uploadedAudio;
+    audioEngine.setUploadedAudioLibrary(uploadedAudio);
+  }, [uploadedAudio]);
 
   useEffect(() => {
     audioEngine.setSpeechListener(setIsSpeaking);
@@ -143,6 +187,7 @@ export default function App() {
       audioEngine.setAnthemListener(null);
       audioEngine.setErrorListener(null);
       audioEngine.stopAnthem();
+      audioEngine.stopPreviewAudio();
       audioEngine.stopCodeBlueLoop();
     };
   }, []);
@@ -574,6 +619,65 @@ export default function App() {
     setDailySchedules((prev) => [...prev, created]);
   };
 
+  const handleUploadAudio = async (
+    file: File,
+    slot: AudioSlotKey,
+    kind: UploadedMediaKind,
+    customName?: string
+  ) => {
+    const saved = await saveAudioRecord({
+      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      slot,
+      kind,
+      name: customName || file.name.replace(/\.[^/.]+$/, ''),
+      fileName: file.name,
+      mimeType: file.type || 'audio/mpeg',
+      sizeBytes: file.size,
+      createdAt: Date.now(),
+      blob: file,
+    });
+
+    setUploadedAudio((prev) => {
+      if (slot !== 'library') {
+        prev
+          .filter((item) => item.slot === slot)
+          .forEach((old) => URL.revokeObjectURL(old.objectUrl));
+        return [saved, ...prev.filter((item) => item.slot !== slot)];
+      }
+      return [saved, ...prev];
+    });
+  };
+
+  const handleDeleteAudio = async (id: string) => {
+    await deleteAudioRecord(id);
+    setUploadedAudio((prev) => {
+      const target = prev.find((item) => item.id === id);
+      if (target) URL.revokeObjectURL(target.objectUrl);
+      return prev.filter((item) => item.id !== id);
+    });
+    setDailySchedules((prev) =>
+      prev.map((sch) =>
+        sch.customAudioId === id ? { ...sch, customAudioId: null } : sch
+      )
+    );
+  };
+
+  const handleImportSettings = (payload: ExportedSettingsPayload) => {
+    setVoiceEnabled(payload.voiceEnabled);
+    setVoiceName(payload.voiceName);
+    setVolume(payload.volume);
+    setAutoScheduleEnabled(payload.autoScheduleEnabled);
+    setDailySchedules(payload.dailySchedules);
+  };
+
+  const handleResetDefaults = () => {
+    setVoiceEnabled(true);
+    setVoiceName('Kore');
+    setVolume(0.8);
+    setAutoScheduleEnabled(true);
+    setDailySchedules(INITIAL_DAILY_SCHEDULES);
+  };
+
   const codeBlueElapsed = codeBlueSession
     ? Math.max(0, Math.floor((nowMs - codeBlueSession.startedAt) / 1000))
     : 0;
@@ -617,6 +721,13 @@ export default function App() {
             >
               Log Riwayat
             </a>
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Pengaturan
+            </button>
             <a
               href="/medicall-id.html"
               download="medicall-id.html"
@@ -793,6 +904,15 @@ export default function App() {
             >
               <Bell className="h-3.5 w-3.5 text-sky-700 shrink-0" aria-hidden="true" />
               <span>Uji Suara &amp; Bel</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+            >
+              <Settings className="h-3.5 w-3.5 text-slate-600 shrink-0" aria-hidden="true" />
+              <span>Pengaturan</span>
             </button>
 
             {(isSpeaking || isPlayingAnthem) && (
@@ -1036,6 +1156,8 @@ export default function App() {
         {/* Jadwal Pengumuman Otomatis Harian */}
         <DailySchedulePanel
           schedules={dailySchedules}
+          uploadedLibrary={uploadedAudio.filter((a) => a.slot === 'library')}
+          hasCustomAnthem={uploadedAudio.some((a) => a.slot === 'indonesia_raya')}
           autoScheduleEnabled={autoScheduleEnabled}
           isPlayingAnthem={isPlayingAnthem}
           nowMs={nowMs}
@@ -1047,6 +1169,13 @@ export default function App() {
               )
             )
           }
+          onAssignAudio={(scheduleId, customAudioId) =>
+            setDailySchedules((prev) =>
+              prev.map((item) =>
+                item.id === scheduleId ? { ...item, customAudioId } : item
+              )
+            )
+          }
           onTriggerNow={handleTriggerScheduleNow}
           onPlayAnthemOnly={handlePlayAnthemDirect}
           onStopAnthem={() => audioEngine.stopAnthem()}
@@ -1054,6 +1183,7 @@ export default function App() {
           onDeleteSchedule={(id) =>
             setDailySchedules((prev) => prev.filter((item) => item.id !== id))
           }
+          onOpenSettings={() => setSettingsOpen(true)}
         />
 
         {/* Log Riwayat Aktivitas & Respons */}
@@ -1091,6 +1221,21 @@ export default function App() {
           onEndSession={handleEndCodeBlue}
         />
       )}
+
+      <SettingsModal
+        isOpen={settingsOpen}
+        uploadedAudio={uploadedAudio}
+        voiceEnabled={voiceEnabled}
+        voiceName={voiceName}
+        volume={volume}
+        autoScheduleEnabled={autoScheduleEnabled}
+        dailySchedules={dailySchedules}
+        onClose={() => setSettingsOpen(false)}
+        onUploadAudio={handleUploadAudio}
+        onDeleteAudio={handleDeleteAudio}
+        onImportSettings={handleImportSettings}
+        onResetDefaults={handleResetDefaults}
+      />
     </div>
   );
 }

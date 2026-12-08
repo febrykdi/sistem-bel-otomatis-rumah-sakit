@@ -1,4 +1,10 @@
-import { CallStatus, DailyScheduleItem, WardName } from '../types';
+import {
+  AudioSlotKey,
+  CallStatus,
+  DailyScheduleItem,
+  UploadedAudioMeta,
+  WardName,
+} from '../types';
 
 export type AlertUrgency = Exclude<CallStatus, 'normal'>;
 export type NaturalVoiceName = 'Kore' | 'Zephyr' | 'Charon' | 'Puck';
@@ -157,8 +163,13 @@ class NurseAudioEngine {
   private isSpeaking = false;
   private isPlayingAnthem = false;
   private currentAudioEl: HTMLAudioElement | null = null;
+  private customChimeEl: HTMLAudioElement | null = null;
+  private customAnthemEl: HTMLAudioElement | null = null;
+  private previewAudioEl: HTMLAudioElement | null = null;
   private activeAbortController: AbortController | null = null;
   private clientAudioCache = new Map<string, string>();
+  private uploadedBySlot = new Map<AudioSlotKey, UploadedAudioMeta>();
+  private uploadedById = new Map<string, UploadedAudioMeta>();
   private anthemNodes: OscillatorNode[] = [];
   private anthemEndTimerId: number | null = null;
   private scheduleDelayTimerId: number | null = null;
@@ -185,11 +196,23 @@ class NurseAudioEngine {
     return this.ctx;
   }
 
+  public setUploadedAudioLibrary(items: UploadedAudioMeta[]): void {
+    this.uploadedBySlot.clear();
+    this.uploadedById.clear();
+    for (const item of items) {
+      this.uploadedById.set(item.id, item);
+      if (item.slot !== 'library') {
+        this.uploadedBySlot.set(item.slot, item);
+      }
+    }
+  }
+
   public setVolume(vol: number): void {
     this.masterVolume = Math.max(0, Math.min(1, vol));
-    if (this.currentAudioEl) {
-      this.currentAudioEl.volume = this.masterVolume;
-    }
+    if (this.currentAudioEl) this.currentAudioEl.volume = this.masterVolume;
+    if (this.customChimeEl) this.customChimeEl.volume = this.masterVolume;
+    if (this.customAnthemEl) this.customAnthemEl.volume = this.masterVolume;
+    if (this.previewAudioEl) this.previewAudioEl.volume = this.masterVolume;
   }
 
   public getVolume(): number {
@@ -223,7 +246,63 @@ class NurseAudioEngine {
     this.onErrorListener = cb;
   }
 
-  // Nada bel akustik hangat (sine + harmonik lembut + lowpass) agar tidak terdengar seperti beep komputer
+  public playPreviewAudio(
+    objectUrl: string,
+    onEnded?: () => void
+  ): void {
+    this.stopPreviewAudio();
+    const audio = new Audio(objectUrl);
+    audio.volume = this.masterVolume;
+    this.previewAudioEl = audio;
+
+    audio.onended = () => {
+      if (this.previewAudioEl === audio) {
+        this.previewAudioEl = null;
+      }
+      onEnded?.();
+    };
+    audio.onerror = () => {
+      if (this.previewAudioEl === audio) {
+        this.previewAudioEl = null;
+      }
+      this.onErrorListener?.('Berkas audio tidak dapat diputar oleh peramban.');
+      onEnded?.();
+    };
+    void audio.play().catch(() => {
+      onEnded?.();
+    });
+  }
+
+  public stopPreviewAudio(): void {
+    if (this.previewAudioEl) {
+      this.previewAudioEl.pause();
+      this.previewAudioEl.currentTime = 0;
+      this.previewAudioEl = null;
+    }
+  }
+
+  private playCustomSlotAudio(slot: AudioSlotKey): boolean {
+    const custom = this.uploadedBySlot.get(slot);
+    if (!custom) return false;
+
+    if (this.customChimeEl) {
+      this.customChimeEl.pause();
+      this.customChimeEl.currentTime = 0;
+      this.customChimeEl = null;
+    }
+
+    const audio = new Audio(custom.objectUrl);
+    audio.volume = this.masterVolume;
+    this.customChimeEl = audio;
+    audio.onended = () => {
+      if (this.customChimeEl === audio) this.customChimeEl = null;
+    };
+    void audio.play().catch(() => {
+      if (this.customChimeEl === audio) this.customChimeEl = null;
+    });
+    return true;
+  }
+
   private playWarmBell(
     freq: number,
     startOffsetSec: number,
@@ -239,7 +318,6 @@ class NurseAudioEngine {
     filter.frequency.setValueAtTime(1900, now);
     filter.connect(ctx.destination);
 
-    // Nada utama hangat
     const osc1 = ctx.createOscillator();
     const g1 = ctx.createGain();
     osc1.type = 'sine';
@@ -255,7 +333,6 @@ class NurseAudioEngine {
     osc1.start(now);
     osc1.stop(now + durationSec + 0.03);
 
-    // Harmonik oktaf atas halus seperti vibraphone / chime akustik rumah sakit
     const osc2 = ctx.createOscillator();
     const g2 = ctx.createGain();
     osc2.type = 'sine';
@@ -279,7 +356,7 @@ class NurseAudioEngine {
   }
 
   public playScheduleChime(): void {
-    // 4-nada lembut ala pengumuman bandara / rumah sakit modern: G4 -> B4 -> D5 -> G5
+    if (this.playCustomSlotAudio('chime_schedule')) return;
     this.playWarmBell(392.0, 0.0, 0.75, 0.24);
     this.playWarmBell(493.88, 0.26, 0.75, 0.24);
     this.playWarmBell(587.33, 0.52, 0.85, 0.25);
@@ -288,14 +365,14 @@ class NurseAudioEngine {
 
   public playChime(urgency: AlertUrgency): void {
     if (urgency === 'perawat') {
-      // Bel perawat lembut 2-nada: E5 -> C5 / C5 -> E5 hangat
+      if (this.playCustomSlotAudio('chime_perawat')) return;
       this.playWarmBell(523.25, 0.0, 0.65, 0.25);
       this.playWarmBell(659.25, 0.24, 0.85, 0.27);
       return;
     }
 
     if (urgency === 'medis') {
-      // Bantuan medis: 3-nada chime tegas namun tetap akustik
+      if (this.playCustomSlotAudio('chime_medis')) return;
       this.playWarmBell(659.25, 0.0, 0.45, 0.26);
       this.playWarmBell(783.99, 0.2, 0.45, 0.26);
       this.playWarmBell(987.77, 0.4, 0.75, 0.28);
@@ -303,7 +380,7 @@ class NurseAudioEngine {
     }
 
     if (urgency === 'darurat') {
-      // Darurat kamar: dua kali double-chime bernada tinggi-rendah yang jelas
+      if (this.playCustomSlotAudio('chime_darurat')) return;
       this.playWarmBell(880.0, 0.0, 0.35, 0.26);
       this.playWarmBell(698.46, 0.18, 0.35, 0.24);
       this.playWarmBell(880.0, 0.42, 0.35, 0.26);
@@ -317,10 +394,10 @@ class NurseAudioEngine {
   }
 
   private playCodeBlueBurst(): void {
+    if (this.playCustomSlotAudio('chime_code_blue')) return;
     const ctx = this.getAudioContext();
     if (!ctx || this.masterVolume <= 0.01) return;
 
-    // Nada peringatan rumah sakit ber-filter halus (bukan buzzer kasar)
     const now = ctx.currentTime;
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
@@ -350,6 +427,35 @@ class NurseAudioEngine {
 
   public playIndonesiaRaya(): void {
     this.stopAnthem();
+
+    // Jika pengguna sudah mengunggah file lagu Indonesia Raya, putar file unggahan tersebut!
+    const customAnthem = this.uploadedBySlot.get('indonesia_raya');
+    if (customAnthem) {
+      const audio = new Audio(customAnthem.objectUrl);
+      audio.volume = this.masterVolume;
+      this.customAnthemEl = audio;
+      this.isPlayingAnthem = true;
+      this.onAnthemStateChange?.(true);
+
+      audio.onended = () => {
+        if (this.customAnthemEl === audio) this.customAnthemEl = null;
+        this.isPlayingAnthem = false;
+        this.onAnthemStateChange?.(false);
+      };
+      audio.onerror = () => {
+        if (this.customAnthemEl === audio) this.customAnthemEl = null;
+        this.isPlayingAnthem = false;
+        this.onAnthemStateChange?.(false);
+        this.onErrorListener?.('Gagal memutar lagu unggahan Indonesia Raya.');
+      };
+      void audio.play().catch(() => {
+        this.isPlayingAnthem = false;
+        this.onAnthemStateChange?.(false);
+      });
+      return;
+    }
+
+    // Bawaan: sintesis melodi instrumental Indonesia Raya
     const ctx = this.getAudioContext();
     if (!ctx) return;
 
@@ -431,6 +537,11 @@ class NurseAudioEngine {
       window.clearTimeout(this.anthemEndTimerId);
       this.anthemEndTimerId = null;
     }
+    if (this.customAnthemEl) {
+      this.customAnthemEl.pause();
+      this.customAnthemEl.currentTime = 0;
+      this.customAnthemEl = null;
+    }
     for (const node of this.anthemNodes) {
       try {
         node.stop();
@@ -451,6 +562,29 @@ class NurseAudioEngine {
     this.playScheduleChime();
 
     this.scheduleDelayTimerId = window.setTimeout(() => {
+      // Jika jadwal memilih rekaman suara/lagu unggahan tertentu
+      if (item.customAudioId) {
+        const customFile = this.uploadedById.get(item.customAudioId);
+        if (customFile) {
+          this.isSpeaking = true;
+          this.onSpeechStateChange?.(true);
+          void this.playDataUriAudio(customFile.objectUrl)
+            .catch(() => {
+              this.onErrorListener?.(
+                `Gagal memutar file unggahan "${customFile.name}".`
+              );
+            })
+            .finally(() => {
+              this.isSpeaking = false;
+              this.onSpeechStateChange?.(false);
+              if (item.playAnthem) {
+                this.playIndonesiaRaya();
+              }
+            });
+          return;
+        }
+      }
+
       if (item.playAnthem) {
         this.enqueueAnnouncement(item.message, 'normal', () => {
           this.playIndonesiaRaya();
@@ -550,7 +684,7 @@ class NurseAudioEngine {
         if (this.currentAudioEl === audio) {
           this.currentAudioEl = null;
         }
-        reject(new Error('Gagal memutar berkas audio WAV.'));
+        reject(new Error('Gagal memutar berkas audio.'));
       };
 
       audio.play().catch((err) => {
